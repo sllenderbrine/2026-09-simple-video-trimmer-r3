@@ -318,10 +318,10 @@ export class ContextMenuPrivate {
             // pivot is above menu's center
             const largeHalfH = (Math.abs(pivotYm) + 0.5) * this.size.y;
             // pivot is left of the menu's center
-            if(this.position.y - largeHalfH < 6) {
+            if(this.position.y - largeHalfH < 6 + (this.headerEl === undefined ? 0 : 16)) {
                 // if flipped it will go offscreen, so dont flip
                 this.pivotFlipY = false;
-            } else if(this.position.y + largeHalfH > window.innerHeight - 6) {
+            } else if(this.position.y + largeHalfH > window.innerHeight - 6 - (this.headerEl === undefined ? 0 : 16)) {
                 // offscreen bottom-edge, flip
                 this.pivotFlipY = true;
             } else {
@@ -330,12 +330,12 @@ export class ContextMenuPrivate {
         } else {
             // pivot is below menu's center
             const largeHalfH = (Math.abs(pivotYm) + 0.5) * this.size.y;
-            if(this.position.y - largeHalfH < 6) {
-                // offscreen top-edge, flip
-                this.pivotFlipY = true;
-            } else if(this.position.y + largeHalfH > window.innerHeight - 6) {
+            if(this.position.y + largeHalfH > window.innerHeight - 6 - (this.headerEl === undefined ? 0 : 16)) {
                 // if flipped it will go offscreen, so dont flip
                 this.pivotFlipY = false;
+            } else if(this.position.y - largeHalfH < 6 + (this.headerEl === undefined ? 0 : 16)) {
+                // offscreen top-edge, flip
+                this.pivotFlipY = true;
             } else {
                 this.pivotFlipY = false;
             }

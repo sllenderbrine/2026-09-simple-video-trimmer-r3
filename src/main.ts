@@ -8,7 +8,7 @@ document.body.oncontextmenu = e => e.preventDefault();
 document.documentElement.dataset.theme = "dark-flat";
 
 let menu = ContextMenu.new(k => {
-    k.setPivot(0, 0);
+    k.setPivot(1, 1);
     k.setPivotOffset(0, 0);
     k.setPosition(350, 350);
     k.setHeader("File Explorer");
