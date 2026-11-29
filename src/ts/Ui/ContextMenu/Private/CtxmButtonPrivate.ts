@@ -42,76 +42,96 @@ export class CtxmButtonPrivate {
         menuPrivate.children.push(obj);
         menuPrivate.updateLayout();
 
-        let x = 0;
-        let flip = false;
-        let scrub = false;
-        let titleRect = null;
-        let scrubX = 0;
         let hoverX = 0;
-        let scrubX2 = 0;
-        let scrubX3 = 0;
-        let scrubFlip = false;
         this.interactEl.addEventListener("mouseenter", () => {
-            if(this.overflowReadUpdate === undefined && this.textOverflow) {
-                const dt = 1 / 60;
-                x = 0;
-                scrubX3 = 0;
-                flip = false;
-                this.overflowReadUpdate = new IntervalEvent(() => {
-                    if(this.titleEl !== undefined) {
-                        if(this.textOverflow) {
-                            titleRect = this.titleContainerEl!.getBoundingClientRect();
-                            scrubX = (scrubFlip ? titleRect.right - hoverX : hoverX - titleRect.left) / titleRect.width;
-                            if(scrubX >= 0 && scrubX <= 1) {
-                                if(!scrub)
-                                    scrubX3 = x;
-                                const cw = this.titleContainerEl!.offsetWidth;
-                                const ml = this.titleEl.offsetWidth - cw;
-                                scrubX2 = MathUtility.clamp(-(scrubX * 1.4 - 0.2) * ml, -ml, 0);
-                                scrubX3 = MathUtility.easeAnimation(scrubX3, scrubX2, dt * 15, dt * 60);
-                                scrub = true;
-                                this.titleEl.style.left = MathUtility.clamp(scrubX3, -ml, 0) + "px";
-                            } else {
-                                scrub = false;
-                            }
-                        }
-                        if(!scrub && this.textOverflow) {
-                            if(flip) {
-                                const cw = this.titleContainerEl!.offsetWidth;
-                                const ml = this.titleEl.offsetWidth - cw;
-                                if(x < -ml)
-                                    x += 60 * dt;
-                                else
-                                    x += ml * 4 * dt;
-                                if(x > 50) {
-                                    x = 50;
-                                    flip = !flip;
-                                }
-                                this.titleEl.style.left = MathUtility.clamp(x, -ml, 0) + "px";
-                            } else {
-                                const cw = this.titleContainerEl!.offsetWidth;
-                                const ml = this.titleEl.offsetWidth - cw;
-                                x -= 60 * dt;
-                                if(x < -ml - 50) {
-                                    x = -ml - 50;
-                                    flip = !flip;
-                                }
-                                this.titleEl.style.left = MathUtility.clamp(x, -ml, 0) + "px";
-                            }
-                        }
+            if(!this.textOverflow)
+                return;
+            if(this.overflowReadUpdate !== undefined)
+                return;
+            const dt = 1 / 60;
+            let x = 0;
+            let autoX = 0;
+            let autoX2 = 0;
+            let autoSmooth = false;
+            let flip = false;
+            let scrub = false;
+            let titleRect = null;
+            let scrubX = 0;
+            let scrubX2 = 0;
+            let scrubX3 = 0;
+            let scrubFlip = false;
+            this.overflowReadUpdate = new IntervalEvent(() => {
+                if(this.titleEl === undefined)
+                    return;
+                if(!this.textOverflow)
+                    return;
+                titleRect = this.titleContainerEl!.getBoundingClientRect();
+                scrubX = (scrubFlip ? titleRect.right - hoverX : hoverX - titleRect.left) / titleRect.width;
+                if(scrubX >= 0 && scrubX <= 1) {
+                    if(!scrub) {
+                        scrubX3 = x;
+                        scrub = true;
                     }
-                }, dt * 1000, this.eventOwner);
-            }
+                    const cw = this.titleContainerEl!.offsetWidth;
+                    const ml = this.titleEl.offsetWidth - cw;
+                    scrubX2 = MathUtility.clamp(-(scrubX * 1.4 - 0.2) * ml, -ml, 0);
+                    scrubX3 = MathUtility.easeAnimation(scrubX3, scrubX2, dt * 15, dt * 60);
+                    this.titleEl.style.left = MathUtility.clamp(scrubX3, -ml, 0) + "px";
+                } else {
+                    if(scrub) {
+                        autoX2 = scrubX3;
+                        autoSmooth = true;
+                        scrub = false;
+                    }
+                    if(flip) {
+                        const cw = this.titleContainerEl!.offsetWidth;
+                        const ml = this.titleEl.offsetWidth - cw;
+                        if(x < -ml)
+                            x += 60 * dt;
+                        else
+                            x += ml * 4 * dt;
+                        if(x > 50) {
+                            x = 50;
+                            flip = !flip;
+                        }
+                        autoX = MathUtility.clamp(x, -ml, 0);
+                        if(autoSmooth) {
+                            autoX2 = MathUtility.easeAnimation(autoX2, autoX, dt * 15, dt * 60);
+                            if(MathUtility.isClose(autoX2, autoX))
+                                autoSmooth = false;
+                        } else {
+                            autoX2 = autoX;
+                        }
+                        this.titleEl.style.left = autoX2 + "px";
+                    } else {
+                        const cw = this.titleContainerEl!.offsetWidth;
+                        const ml = this.titleEl.offsetWidth - cw;
+                        x -= 60 * dt;
+                        if(x < -ml - 50) {
+                            x = -ml - 50;
+                            flip = !flip;
+                        }
+                        autoX = MathUtility.clamp(x, -ml, 0);
+                        if(autoSmooth) {
+                            autoX2 = MathUtility.easeAnimation(autoX2, autoX, dt * 15, dt * 60);
+                            if(MathUtility.isClose(autoX2, autoX))
+                                autoSmooth = false;
+                        } else {
+                            autoX2 = autoX;
+                        }
+                        this.titleEl.style.left = autoX2 + "px";
+                    }
+                }
+            }, dt * 1000, this.eventOwner);
         });
 
         this.interactEl.addEventListener("mouseleave", () => {
-            if(this.overflowReadUpdate !== undefined) {
-                this.overflowReadUpdate.disconnect();
-                delete this.overflowReadUpdate;
-                if(this.titleEl !== undefined) {
-                    this.titleEl.style.left = "0px";
-                }
-            }
+            if(this.overflowReadUpdate === undefined)
+                return;
+            this.overflowReadUpdate.disconnect();
+            delete this.overflowReadUpdate;
+            if(this.titleEl !== undefined)
+                this.titleEl.style.left = "0px";
         });
 
         this.interactEl.addEventListener("mousemove", e => {

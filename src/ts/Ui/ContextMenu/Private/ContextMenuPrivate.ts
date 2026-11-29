@@ -19,8 +19,11 @@ export function getCtxmChildPrivate(child: ContextMenuChild) {
 }
 
 export class ContextMenuPrivate {
+    public static menu: ContextMenuPrivate | null = null;
     public public: ContextMenu;
     public children: ContextMenuChild[] = [];
+    public childMenu: ContextMenuPrivate | null = null;
+    public parentMenu: ContextMenuPrivate | null = null;
     public size = Vec2.zero();
     public targetSize = Vec2.zero();
     public position = Vec2.zero();
@@ -52,9 +55,22 @@ export class ContextMenuPrivate {
     public visualEl: HTMLDivElement;
     constructor(
         obj: ContextMenu,
+        parentMenu?: ContextMenu,
     ) {
         privateMap.set(obj, this);
         this.public = obj;
+
+        if(parentMenu === undefined) {
+            if(ContextMenuPrivate.menu !== null)
+                ContextMenuPrivate.menu.remove();
+            ContextMenuPrivate.menu = this;
+        } else {
+            const parentPrivate = ContextMenuPrivate.get(parentMenu)!;
+            this.parentMenu = parentPrivate;
+            if(parentPrivate.childMenu !== null)
+                parentPrivate.childMenu.remove();
+            parentPrivate.childMenu = this;
+        }
     
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("contextmenu");
@@ -400,5 +416,43 @@ export class ContextMenuPrivate {
             { opacity: "0" },
             { opacity: "0" },
         ], { duration: dur, easing: "ease" });
+    }
+
+    public animateClose() {
+        const dur = 200;
+        this.visualEl.animate([
+            { scale: "1", translate: "0% 0%", opacity: "1", height: "100cqh" },
+            { scale: "0.5", translate: "-20% -20%", opacity: "0", height: "0cqh" },
+        ], { duration: dur, easing: "ease" });
+        this.contentScrollEl.animate([
+            { height: "100cqh" },
+            { height: "0cqh" },
+        ], { duration: dur, easing: "ease" });
+        this.backgroundContainerEl.animate([
+            { height: "100cqh" },
+            { height: "0cqh" },
+        ], { duration: dur, easing: "ease" });
+        this.visualEl.style.scale = "0.5";
+        this.visualEl.style.translate = "-20% -20%";
+        this.visualEl.style.opacity = "0";
+        this.visualEl.style.height = "0cqh";
+        this.contentScrollEl.style.height = "0cqh";
+        this.backgroundContainerEl.style.height = "0cqh";
+    }
+
+    public remove() {
+        this.eventOwner.cancelEventConnections();
+        if(ContextMenuPrivate.menu === this)
+            ContextMenuPrivate.menu = null;
+        if(this.parentMenu !== null && this.parentMenu.childMenu === this)
+            this.parentMenu.childMenu = null;
+        this.parentMenu = null;
+        if(this.childMenu !== null)
+            this.childMenu.remove();
+        this.interactScrollEl.remove();
+        this.animateClose();
+        setTimeout(() => {
+            this.containerEl.remove();
+        }, 200);
     }
 }

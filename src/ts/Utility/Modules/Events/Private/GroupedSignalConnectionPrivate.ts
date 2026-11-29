@@ -2,6 +2,7 @@ import { EventOwner } from "../Public/EventOwner";
 import { GroupedSignal } from "../Public/GroupedSignal";
 import { GroupedSignalConnection, GroupedSignalConnectionSettings } from "../Public/GroupedSignalConnection";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 import { GroupedSignalPrivate } from "./GroupedSignalPrivate";
 
 const privateMap = new WeakMap<any, GroupedSignalConnectionPrivate<any, any>>();
@@ -24,8 +25,9 @@ export class GroupedSignalConnectionPrivate<M extends Record<string, any[]>, K e
             this.signalPrivate.connections.set(name, list);
         }
         list.add(obj);
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("GroupedSignalConnection created without any owners. Pass null argument to silence");
+
+        EventsPrivateUtility.warnUndefinedOwners(args, "GroupedSignalConnection");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

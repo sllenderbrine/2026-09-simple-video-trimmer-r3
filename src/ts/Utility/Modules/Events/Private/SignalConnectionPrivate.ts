@@ -2,6 +2,7 @@ import { EventOwner } from "../Public/EventOwner";
 import { Signal } from "../Public/Signal";
 import { SignalConnection, SignalConnectionSettings } from "../Public/SignalConnection";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 import { SignalPrivate } from "./SignalPrivate";
 
 const privateMap = new WeakMap<any, SignalConnectionPrivate<any>>();
@@ -18,8 +19,9 @@ export class SignalConnectionPrivate<T extends any[]> {
     ) {
         this.signalPrivate = SignalPrivate.get(this.signal)!;
         this.signalPrivate.connections.add(obj);
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("SignalConnection created without any owners. Pass null argument to silence");
+        
+        EventsPrivateUtility.warnUndefinedOwners(args, "SignalConnection");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

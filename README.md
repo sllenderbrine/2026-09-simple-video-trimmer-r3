@@ -15,9 +15,8 @@ A Tauri app for organizing and trimming gameplay clips.
 ###### Planned Features
 
 * 📁 Browse videos on your device
-* ✂️ Trim, crop, and rename videos fast
-* 🏷️ Organize your videos with custom tags and descriptions
-* 📃 Export your data at any time
-* ☁️ Backup your data to the cloud
-* 🎥 Watch your clips while the edits are still processing
+* ✂️ Quickly trim, crop, and rename videos
+* 🏷️ Organize videos with tags and descriptions
+* 📋 Queue multiple edits automatically
+* 🎥 Watch clips while edits are still processing
 

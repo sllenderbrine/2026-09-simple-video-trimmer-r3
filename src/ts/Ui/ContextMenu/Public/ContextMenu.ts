@@ -224,4 +224,8 @@ export class ContextMenu {
             this._private.updateLayout();
         }
     }
+
+    public remove() {
+        this._private.remove();
+    }
 }

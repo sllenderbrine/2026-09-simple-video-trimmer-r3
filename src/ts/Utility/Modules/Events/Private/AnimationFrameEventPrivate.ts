@@ -1,6 +1,7 @@
 import { AnimationFrameEvent, AnimationFrameEventSettings } from "../Public/AnimationFrameEvent";
 import { EventOwner } from "../Public/EventOwner";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 
 const privateMap = new WeakMap<any, AnimationFrameEventPrivate>();
 
@@ -12,8 +13,8 @@ export class AnimationFrameEventPrivate {
         public callback: (dt: number) => void,
         ...args: (AnimationFrameEventSettings | EventOwner | null)[]
     ) {
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("AnimationFrameEvent created without any owners. Pass null argument to silence");
+        EventsPrivateUtility.warnUndefinedOwners(args, "AnimationFrameEvent");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

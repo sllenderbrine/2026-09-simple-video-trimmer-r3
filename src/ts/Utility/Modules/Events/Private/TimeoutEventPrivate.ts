@@ -1,6 +1,7 @@
 import { EventOwner } from "../Public/EventOwner";
 import { TimeoutEvent, TimeoutEventSettings } from "../Public/TimeoutEvent";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 
 const privateMap = new WeakMap<any, TimeoutEventPrivate>();
 
@@ -14,8 +15,8 @@ export class TimeoutEventPrivate {
         public ms: number,
         ...args: (TimeoutEventSettings | EventOwner | null)[]
     ) {
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("TimeoutEvent created without any owners. Pass null argument to silence");
+        EventsPrivateUtility.warnUndefinedOwners(args, "TimeoutEvent");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

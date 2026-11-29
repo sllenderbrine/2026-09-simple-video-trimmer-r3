@@ -1,6 +1,7 @@
 import { EventOwner } from "../Public/EventOwner";
 import { IntervalEvent, IntervalEventSettings } from "../Public/IntervalEvent";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 
 const privateMap = new WeakMap<any, IntervalEventPrivate>();
 
@@ -14,8 +15,8 @@ export class IntervalEventPrivate {
         public ms: number,
         ...args: (IntervalEventSettings | EventOwner | null)[]
     ) {
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("IntervalEvent created without any owners. Pass null argument to silence");
+        EventsPrivateUtility.warnUndefinedOwners(args, "IntervalEvent");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

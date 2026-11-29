@@ -1,6 +1,7 @@
 import { EventOwner } from "../Public/EventOwner";
 import { HtmlEventMap, HtmlEventMapElement, HtmlListener, HtmlListenerSettings } from "../Public/HtmlListener";
 import { EventOwnerPrivate } from "./EventOwnerPrivate";
+import { EventsPrivateUtility } from "./EventsPrivateUtility";
 
 const privateMap = new WeakMap<any, HtmlListenerPrivate<any, any>>();
 
@@ -14,8 +15,8 @@ export class HtmlListenerPrivate<T extends HtmlEventMapElement, K extends keyof 
         public callback: (this: T, ev: HtmlEventMap<T>[K]) => any,
         ...args: (HtmlListenerSettings<T, K> | EventOwner | null)[]
     ) {
-        if(args.length === 0 || (args.length === 1 && !(args[0]! instanceof EventOwner) && args[0]!.owners === undefined))
-            console.warn("HtmlListener created without any owners. Pass null argument to silence");
+        EventsPrivateUtility.warnUndefinedOwners(args, "HtmlListener");
+
         args.forEach((v, i) => {
             if(v == null)
                 return;

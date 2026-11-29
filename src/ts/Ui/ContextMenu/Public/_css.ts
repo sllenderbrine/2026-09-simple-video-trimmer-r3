@@ -1,59 +1,8 @@
 import { CssUtility } from "../../../Utility";
 
 export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
-    :root[data-theme="red"] {
-        .contextmenu-background {
-            --stripe1: rgb(42, 4, 18);
-            --stripe2: rgb(34, 5, 14);
-            background-image: repeating-linear-gradient(
-                65deg,
-                transparent 0px,
-                transparent 4px,
-                var(--stripe1) 10px,
-                var(--stripe1) 28px,
-                transparent 34px,
-                transparent 38px,
-                transparent 42px,
-                var(--stripe2) 48px,
-                var(--stripe2) 66px,
-                transparent 72px,
-                transparent 76px
-            );
-            scale: 1.5;
-            filter: blur(8px);
-            background-color: rgb(36, 7, 15);
-        }
-        // .contextmenu-overlay {
-        //     box-shadow: 2px 0px 0px 1px rgba(255, 190, 190, 0.01) inset,
-        //         -2px 0px 0px 1px rgba(0, 0, 0, 0.44) inset,
-        //         0px 1px 0px 1px rgba(227, 147, 147, 0.2) inset,
-        //         0px -1.5px 0px 1px rgba(0, 0, 0, 0.2) inset;
-        // }
-        .contextmenu-prefixicon {
-            background-color: rgba(91, 41, 39, 0.5);
-            color: rgba(222, 161, 161, 0.53);
-        }
-    }
-        
     :root[data-theme="dark"] {
         .contextmenu-background {
-            background-color: var(--bg1);
-        }
-        .contextmenu-overlay {
-            box-shadow: 2px 0px 0px 1px rgb(35, 35, 35) inset,
-                -2px 0px 0px 1px rgb(32, 32, 32) inset,
-                0px 1px 0px 1px rgb(97, 97, 97) inset,
-                0px -1.5px 0px 1px rgb(24, 24, 24) inset;
-        }
-        .contextmenu-prefixicon {
-            background-color: rgb(34, 36, 36);
-            color: rgb(97, 100, 101);
-        }
-    }
-        
-    :root[data-theme="dark-flat"] {
-        .contextmenu-background {
-            background-color: var(--bg1);
         }
         .contextmenu-prefixicon {
             background-color: rgb(32, 32, 33);
@@ -87,6 +36,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         height: 100cqh;
         pointer-events: none;
         user-select: none;
+        background-color: var(--bw1);
     }
 
     .contextmenu-overlay {
@@ -134,7 +84,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         position: absolute;
         width: 100%;
         height: 0.8px;
-        background-color: var(--bg2);
+        background-color: var(--bw2);
         opacity: 0.5;
     }
 
@@ -144,13 +94,13 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         height: 16px;
         align-content: center;
         font-size: 10px;
-        color: var(--bg2);
+        color: var(--bw2);
     }
 
     .contextmenu-dividerright {
         position: absolute;
         height: 0.8px;
-        background-color: var(--bg2);
+        background-color: var(--bw2);
         opacity: 0.5;
     }
 
@@ -181,7 +131,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         white-space: nowrap;
         user-select: none;
         pointer-events: none;
-        color: var(--text1);
+        color: var(--bw3);
     }
 
     .contextmenu-keybind {
@@ -195,7 +145,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         overflow: hidden;
         user-select: none;
         pointer-events: none;
-        color: var(--text2);
+        color: var(--bw2);
     }
 
     .contextmenu-prefixicon {
@@ -268,11 +218,11 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         width: fit-content;
         height: 16px;
         align-content: center;
-        background-color: color-mix(in srgb, var(--bg1) 50%, transparent);
+        background-color: color-mix(in srgb, var(--bw1) 50%, transparent);
         left: 24px;
         padding: 0px 8px;
-        color: color-mix(in srgb, var(--text1) 50%, transparent);
-        outline: 2px solid var(--bg1);
+        color: color-mix(in srgb, var(--bw3) 50%, transparent);
+        outline: 2px solid var(--bw1);
         z-index: -1;
     }
 
