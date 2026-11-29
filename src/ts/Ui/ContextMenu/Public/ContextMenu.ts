@@ -144,12 +144,17 @@ export class ContextMenu {
         return this._private.hasScrollbar;
     }
 
+    public animateOpen() {
+        this._private.animateOpen();
+    }
+
     public static new(callback?: (k: ContextMenu) => void) {
         const k = new ContextMenu();
         k.setLayoutPause(true);
         callback?.(k);
         k.setLayoutPause(false);
         k.updateLayout();
+        k.animateOpen();
         return k;
     }
 

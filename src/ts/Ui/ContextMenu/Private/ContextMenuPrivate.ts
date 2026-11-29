@@ -132,8 +132,6 @@ export class ContextMenuPrivate {
         new HtmlListener(window, "resize", () => {
             this.updateLayout();
         }, this.eventOwner);
-
-        this.animateOpen();
     }
 
     public static get(obj: ContextMenu) {
@@ -400,9 +398,14 @@ export class ContextMenuPrivate {
 
     public animateOpen() {
         const dur = 200;
+        let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
+        let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
+        if(this.pivotFlipX) oX = 100 - oX;
+        if(this.pivotFlipY) oY = 100 - oY;
+        this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
         this.visualEl.animate([
-            { scale: "0.5", translate: "-20% -20%", opacity: "0", height: "0cqh" },
-            { scale: "1", translate: "0% 0%", opacity: "1", height: "100cqh" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: this.pivotFlipY ? "100%" : "0%" },
+            { scale: "1", opacity: "1", height: "100cqh", top: this.pivotFlipY ? "0%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "0cqh" },
@@ -420,9 +423,17 @@ export class ContextMenuPrivate {
 
     public animateClose() {
         const dur = 200;
+        let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
+        let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
+        if(this.pivotFlipX) oX = 100 - oX;
+        if(this.pivotFlipY) oY = 100 - oY;
+        this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
+        this.visualEl.getAnimations().forEach(v => v.cancel());
+        this.contentScrollEl.getAnimations().forEach(v => v.cancel());
+        this.backgroundContainerEl.getAnimations().forEach(v => v.cancel());
         this.visualEl.animate([
-            { scale: "1", translate: "0% 0%", opacity: "1", height: "100cqh" },
-            { scale: "0.5", translate: "-20% -20%", opacity: "0", height: "0cqh" },
+            { scale: "1", opacity: "1", height: "100cqh", top: this.pivotFlipY ? "0%" : "0%" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: this.pivotFlipY ? "100%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "100cqh" },
@@ -433,14 +444,15 @@ export class ContextMenuPrivate {
             { height: "0cqh" },
         ], { duration: dur, easing: "ease" });
         this.visualEl.style.scale = "0.5";
-        this.visualEl.style.translate = "-20% -20%";
         this.visualEl.style.opacity = "0";
         this.visualEl.style.height = "0cqh";
+        this.visualEl.style.top = this.pivotFlipY ? "100%" : "0%";
         this.contentScrollEl.style.height = "0cqh";
         this.backgroundContainerEl.style.height = "0cqh";
     }
 
     public remove() {
+        const dur = 200;
         this.eventOwner.cancelEventConnections();
         if(ContextMenuPrivate.menu === this)
             ContextMenuPrivate.menu = null;
@@ -453,6 +465,6 @@ export class ContextMenuPrivate {
         this.animateClose();
         setTimeout(() => {
             this.containerEl.remove();
-        }, 200);
+        }, dur);
     }
 }
