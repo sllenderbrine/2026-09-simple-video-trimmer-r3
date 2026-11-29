@@ -1,5 +1,5 @@
 import { ContextMenu } from "./ts/Ui/ContextMenu";
-import { EventOwner, HtmlListener, IntervalEvent, Vec2 } from "./ts/Utility";
+import { EventOwner, HtmlListener, Vec2 } from "./ts/Utility";
 import { AnimationFrameEvent } from "./ts/Utility/Modules/Events/Public/AnimationFrameEvent";
 
 document.documentElement.oncontextmenu = e => e.preventDefault();
@@ -13,22 +13,16 @@ let menu = ContextMenu.new(k => {
     k.setPivot(0, 0);
     k.setPivotOffset(0, 0);
     k.setPosition(100, 100);
-    k.setHeader("File Explorer");
-    k.tdivider("Explorer");
-    k.svgbutton("Move Up Directory", "back", 0.9, "Ctrl + Up Arrow");
-    k.svgbutton("Back", "undo", 0.9, "Ctrl + Left Arrow");
-    k.svgbutton("Forward", "redo", 0.9, "Ctrl + Right Arrow");
-    k.tdivider("Cache");
-    k.svgbutton("Refresh", "refresh", 0.8, "Ctrl + R");
-    k.svgbutton("Hard Refresh", "hard-refresh", 0.8, "Ctrl + Shift + R");
-    k.tdivider();
-    k.svgbutton("Import/Export Data", "save", 1.1, null);
-    k.svgbutton("Settings", "settings", 0.9, "Ctrl + P");
-    k.tdivider();
-    k.svgbutton("Exit", "cross", 0.85, null);
-    k.tdivider("Overflow Tests");
-    for(let i=0; i<5; i++)
-        k.svgbutton("This Is a Very Long Title - 12:00 AM to 11:59 PM - abcdefghijklmnopqrstuvwxyz", "check", 0.85, ["Ctrl + Alt + Shift + Backspace", "Ctrl + E"][i]);
+    k.setHeader("Context Menu");
+    k.tdivider("Svg Icon Buttons");
+    k.svgbutton("Icon Button With Keybind", "save-as", 1.1, "Ctrl + S");
+    k.svgbutton("Back", "undo", 0.9, "Ctrl + Z");
+    k.svgbutton("Cancel", "cross", 0.85);
+    k.divider();
+    k.svgbutton("A button with too much text and even more text", "open-folder", 0.8, "Ctrl + R");
+    k.tdivider("Radio Button Group");
+    k.tdivider("Checkbox");
+    k.tdivider("Submenu");
 });
 
 new HtmlListener(window, "mousedown", e => {

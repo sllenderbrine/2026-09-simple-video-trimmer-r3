@@ -179,9 +179,12 @@ export class ContextMenuPrivate {
                 currentTop += 10 + 1;
             }
         }
+
+        const windowWidthLimit = window.innerWidth - 12;
+        const windowHeightLimit = window.innerHeight - 12 - (this.headerEl === undefined ? 0 : 16);
         
         let menuTargetHeight = currentTop + HEIGHT_PADDING + 1;
-        this.hasScrollbar = menuTargetHeight > this.maxSize.y;
+        this.hasScrollbar = (menuTargetHeight > this.maxSize.y) || (menuTargetHeight > windowHeightLimit);
         let menuTargetWidth = maxChildWidth - keybindWidthOfMaxWidthChild + maxKeybindWidth;
         if(this.hasScrollbar)
             menuTargetWidth += 6;
@@ -190,15 +193,15 @@ export class ContextMenuPrivate {
         let menuWidth = menuTargetWidth;
         if(menuWidth > this.maxSize.x)
             menuWidth = this.maxSize.x;
-        if(menuWidth > window.innerWidth - 12)
-            menuWidth = window.innerWidth - 12;
+        if(menuWidth > windowWidthLimit)
+            menuWidth = windowWidthLimit;
         if(menuWidth < this.minSize.x)
             menuWidth = this.minSize.x;
         let menuHeight = menuTargetHeight;
         if(menuHeight > this.maxSize.y)
             menuHeight = this.maxSize.y;
-        if(menuHeight > window.innerHeight - 12 - (this.headerEl === undefined ? 0 : 16))
-            menuHeight = window.innerHeight - 12 - (this.headerEl === undefined ? 0 : 16);
+        if(menuHeight > windowHeightLimit)
+            menuHeight = windowHeightLimit;
         if(menuHeight < this.minSize.y)
             menuHeight = this.minSize.y;
         this.size.fromComponents(menuWidth, menuHeight);

@@ -41,7 +41,7 @@ export class CtxmDividerPrivate {
         if(this.titleEl !== undefined) {
             this.rightEl!.style.right = (8 + (this.menu.hasScrollbar ? 10 : 0)) + "px";
             this.containerEl.style.left = "8px";
-            this.rightEl!.style.width = (width - this.titleEl.offsetWidth - 58 + (this.menu.hasScrollbar ? -10 : 0)) + "px";
+            this.rightEl!.style.width = (width - this.titleEl.offsetWidth - 64 + (this.menu.hasScrollbar ? -4 : 0)) + "px";
             this.titleEl.style.left = 48 + "px"
             this.containerEl.style.width = 32 + "px";
         } else {
