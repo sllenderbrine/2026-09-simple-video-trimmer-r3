@@ -18,7 +18,7 @@ export namespace Vec2Math {
         x: number;
         y: number;
     };
-    //// A
+    //// A*
     export function abs<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = Math.abs(v.x);
@@ -62,7 +62,8 @@ export namespace Vec2Math {
         out.y = (a.y + b.y) / 2;
         return out;
     }
-    //// C
+    //// B*
+    //// C*
     export function ceil<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = Math.ceil(v.x);
@@ -141,7 +142,7 @@ export namespace Vec2Math {
     export function cross(a: AnyVec2, b: AnyVec2): number {
         return a.x * b.y - a.y * b.x;
     }
-    //// D
+    //// D*
     export function dist(a: AnyVec2, b: AnyVec2): number {
         const dx = a.x - b.x;
         const dy = a.y - b.y;
@@ -167,7 +168,8 @@ export namespace Vec2Math {
     export function dot(a: AnyVec2, b: AnyVec2): number {
         return a.x * b.x + a.y * b.y;
     }
-    //// F
+    //// E*
+    //// F*
     export function floor<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = Math.floor(v.x);
@@ -197,13 +199,21 @@ export namespace Vec2Math {
         out.y = arr[1];
         return out;
     }
+    export function fromComponents<T extends AnyVec2 = Vec2>(x: number, y: number, out?: T): T {
+        out = (out ?? Vec2.zero()) as T;
+        out.x = x;
+        out.y = y;
+        return out;
+    }
     export function fromObject<T extends AnyVec2 = Vec2>(obj: { x: number, y: number }, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = obj.x;
         out.y = obj.y;
         return out;
     }
-    //// I
+    //// G*
+    //// H*
+    //// I*
     export function isEqual(a: AnyVec2, b: AnyVec2): boolean {
         return a.x === b.x && a.y === b.y;
     }
@@ -273,7 +283,9 @@ export namespace Vec2Math {
     export function isZero(a: AnyVec2): boolean {
         return a.x === 0 && a.y === 0;
     }
-    //// L
+    //// J*
+    //// K*
+    //// L*
     export function length(v: AnyVec2): number {
         return Math.sqrt(v.x * v.x + v.y * v.y);
     }
@@ -293,7 +305,7 @@ export namespace Vec2Math {
         norm(out, out);
         return out;
     }
-    //// M
+    //// M*
     export function manhattanDist(a: AnyVec2, b: AnyVec2): number {
         const dx = Math.abs(a.x - b.x);
         const dy = Math.abs(a.y - b.y);
@@ -367,7 +379,7 @@ export namespace Vec2Math {
         out.y = a.y * b;
         return out;
     }
-    //// N
+    //// N*
     export function negate<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = -v.x;
@@ -386,7 +398,8 @@ export namespace Vec2Math {
         out.y = v.y / len;
         return out;
     }
-    //// P
+    //// O*
+    //// P*
     export function perpendicular<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = -v.y;
@@ -418,7 +431,8 @@ export namespace Vec2Math {
         out.y = b.y * scalar;
         return out;
     }
-    //// R
+    //// Q*
+    //// R*
     export function rdivScalar<T extends AnyVec2 = Vec2>(a: AnyVec2, b: number, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = b / a.x;
@@ -515,7 +529,7 @@ export namespace Vec2Math {
         out.y = b - a.y;
         return out;
     }
-    //// S
+    //// S*
     export function sign<T extends AnyVec2 = Vec2>(v: AnyVec2, out?: T): T {
         out = (out ?? Vec2.zero()) as T;
         out.x = Math.sign(v.x);
@@ -562,7 +576,7 @@ export namespace Vec2Math {
         out.y = a.y - b;
         return out;
     }
-    //// T
+    //// T*
     export function toArray(a: AnyVec2): [number, number] {
         return [a.x, a.y];
     }
@@ -581,4 +595,10 @@ export namespace Vec2Math {
         out.y = Math.trunc(v.y);
         return out;
     }
+    //// U*
+    //// V*
+    //// W*
+    //// X*
+    //// Y*
+    //// Z*
 }

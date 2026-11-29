@@ -139,19 +139,19 @@ export class Vec2 {
     public fractSelf() {
         return Vec2Math.fract(this, this);
     }
-    public fromAngle<T extends AnyVec2 = Vec2>(angle: number, length: number, out?: T) {
-        return Vec2Math.fromAngle(angle, length, out);
+    public fromAngle(angle: number, length: number) {
+        return Vec2Math.fromAngle(angle, length, this);
     }
-    public fromArray<T extends AnyVec2 = Vec2>(arr: [number, number], out?: T) {
-        return Vec2Math.fromArray(arr, out);
+    public fromArray(arr: [number, number]) {
+        return Vec2Math.fromArray(arr, this);
     }
     public fromArraySelf(arr: [number, number]) {
         return Vec2Math.fromArray(arr, this);
     }
-    public fromObject<T extends AnyVec2 = Vec2>(obj: AnyVec2, out?: T) {
-        return Vec2Math.fromObject(obj, out);
+    public fromComponents(x: number, y: number) {
+        return Vec2Math.fromComponents(x, y, this);
     }
-    public fromObjectSelf(obj: AnyVec2) {
+    public fromObject(obj: AnyVec2) {
         return Vec2Math.fromObject(obj, this);
     }
     //// G*
@@ -302,6 +302,20 @@ export class Vec2 {
     }
     public negateSelf() {
         return Vec2Math.negate(this, this);
+    }
+    public static new(x: number, y: number): Vec2;
+    public static new(s: number): Vec2;
+    public static new(v: AnyVec2): Vec2;
+    public static new(): Vec2;
+    public static new(arg0?: number | AnyVec2, arg1?: number): Vec2 {
+        if(arg0 === undefined)
+            return Vec2.zero();
+        if(arg1 === undefined) {
+            if(typeof arg0 === "number")
+                return new Vec2(arg0, arg0);
+            return new Vec2(arg0.x, arg0.y);
+        }
+        return new Vec2(arg0 as number, arg1);
     }
     public norm<T extends AnyVec2 = Vec2>(out?: T) {
         return Vec2Math.norm(this, out);

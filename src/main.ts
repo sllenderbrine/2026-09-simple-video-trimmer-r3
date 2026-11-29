@@ -1,15 +1,17 @@
 import { ContextMenu } from "./ts/Ui/ContextMenu";
+import { EventOwner, HtmlListener, IntervalEvent, Vec2 } from "./ts/Utility";
+import { AnimationFrameEvent } from "./ts/Utility/Modules/Events/Public/AnimationFrameEvent";
 
 document.documentElement.oncontextmenu = e => e.preventDefault();
 document.body.oncontextmenu = e => e.preventDefault();
 
 document.documentElement.dataset.theme = "dark-flat";
 
-ContextMenu.new(k => {
-    k.setOffscreenOffset(0, 32);
-    k.setPosition(200, 200);
+let menu = ContextMenu.new(k => {
+    k.setPivot(0, 0);
+    k.setPivotOffset(0, 0);
+    k.setPosition(350, 350);
     k.setHeader("File Explorer");
-    k.setHeaderPosition("bottom");
     k.tdivider("Explorer");
     k.svgbutton("Move Up Directory", "back", 0.9, "Ctrl + Up Arrow");
     k.svgbutton("Back", "undo", 0.9, "Ctrl + Left Arrow");
@@ -25,6 +27,15 @@ ContextMenu.new(k => {
     k.tdivider("Overflow Tests");
     for(let i=0; i<5; i++)
         k.svgbutton("This Is a Very Long Title - 12:00 AM to 11:59 PM - abcdefghijklmnopqrstuvwxyz", "check", 0.85, ["Ctrl + Alt + Shift + Backspace", "Ctrl + E"][i]);
+});
+
+new HtmlListener(window, "mousedown", e => {
+    const m = Vec2.new(e);
+    const own = new EventOwner();
+    new AnimationFrameEvent(() => menu.setPosition(m.x, m.y), own);
+    new HtmlListener(window, "mousemove", e => m.fromObject(e), own);
+    new HtmlListener(window, "mouseup", () => own.cancelEventConnections(), own);
+    menu.setPosition(m.x, m.y);
 });
 
 // let menu = new ContextMenu();

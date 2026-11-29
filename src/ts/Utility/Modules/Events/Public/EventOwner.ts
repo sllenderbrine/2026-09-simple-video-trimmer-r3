@@ -9,8 +9,15 @@ import { TimeoutEventPrivate } from "../Private/TimeoutEventPrivate";
 import { GroupedSignalConnectionPrivate } from "../Private/GroupedSignalConnectionPrivate";
 import { HtmlListener } from "./HtmlListener";
 import { HtmlListenerPrivate } from "../Private/HtmlListenerPrivate";
+import { AnimationFrameEvent } from "./AnimationFrameEvent";
+import { AnimationFrameEventPrivate } from "../Private/AnimationFrameEventPrivate";
 
-export type EventOwnerResource = SignalConnection<any> | IntervalEvent | TimeoutEvent | GroupedSignalConnection<any, any> | HtmlListener<any, any>;
+export type EventOwnerResource = SignalConnection<any>
+    | IntervalEvent
+    | TimeoutEvent
+    | GroupedSignalConnection<any, any>
+    | HtmlListener<any, any>
+    | AnimationFrameEvent;
 
 export function getEventOwnerResourcePrivate(v: EventOwnerResource) {
     switch(v.constructor) {
@@ -19,6 +26,7 @@ export function getEventOwnerResourcePrivate(v: EventOwnerResource) {
         case TimeoutEvent: return TimeoutEventPrivate.get(v);
         case GroupedSignalConnection: return GroupedSignalConnectionPrivate.get(v);
         case HtmlListener: return HtmlListenerPrivate.get(v);
+        case AnimationFrameEvent: return AnimationFrameEventPrivate.get(v);
     }
 }
 

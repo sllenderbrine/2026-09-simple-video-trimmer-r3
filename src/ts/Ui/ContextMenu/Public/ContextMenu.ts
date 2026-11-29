@@ -18,11 +18,11 @@ export class ContextMenu {
      * The actual position of the menu on screen is mostly determined based off this value.
      */
     public get x(): number {
-        return this._private.x;
+        return this._private.position.x;
     }
     public set x(v: number) {
-        this._private.x = v;
-        this._private.updateScreenPositionX();
+        this._private.position.x = v;
+        this._private.updateScreenPosition();
     }
 
     /**
@@ -30,85 +30,101 @@ export class ContextMenu {
      * The actual position of the menu on screen is mostly determined based off this value.
      */
     public get y(): number {
-        return this._private.y;
+        return this._private.position.y;
     }
     public set y(v: number) {
-        this._private.y = v;
-        this._private.updateScreenPositionY();
+        this._private.position.y = v;
+        this._private.updateScreenPosition();
     }
 
-    public get offscreenOffsetX(): number {
-        return this._private.offscreenOffsetX;
+    public get pivotX(): number {
+        return this._private.pivot.x;
     }
-    public set offscreenOffsetX(v: number) {
-        this._private.offscreenOffsetX = v;
-        if(this._private.dodgedRightEdge)
-            this._private.updateScreenPositionX();
+    public set pivotX(v: number) {
+        this._private.pivot.x = v;
+        this._private.updateScreenPosition();
     }
 
-    public get offscreenOffsetY(): number {
-        return this._private.offscreenOffsetY;
+    public get pivotY(): number {
+        return this._private.pivot.y;
     }
-    public set offscreenOffsetY(v: number) {
-        this._private.offscreenOffsetY = v;
-        if(this._private.dodgedBottomEdge)
-            this._private.updateScreenPositionY();
+    public set pivotY(v: number) {
+        this._private.pivot.y = v;
+        this._private.updateScreenPosition();
+    }
+
+    public get pivotOffsetX(): number {
+        return this._private.pivotOffset.x;
+    }
+    public set pivotOffsetX(v: number) {
+        this._private.pivotOffset.x = v;
+        this._private.updateScreenPosition();
+    }
+
+    public get pivotOffsetY(): number {
+        return this._private.pivotOffset.y;
+    }
+    public set pivotOffsetY(v: number) {
+        this._private.pivotOffset.y = v;
+        this._private.updateScreenPosition();
     }
 
     /** The target content width of the menu */
     public get targetWidth(): number {
-        return this._private.targetWidth;
+        return this._private.targetSize.x;
     }
 
     /** The target content height of the menu */
     public get targetHeight(): number {
-        return this._private.targetHeight;
+        return this._private.targetSize.y;
     }
 
     /** The width of the menu w/o padding */
     public get width(): number {
-        return this._private.width;
+        return this._private.size.x;
     }
 
     /** The height of the menu w/o padding */
     public get height(): number {
-        return this._private.height;
+        return this._private.size.y;
     }
 
-    /** True if the on screen position was shifted a full width left to avoid going off screen */
-    public get dodgedRightEdge(): boolean {
-        return this._private.dodgedRightEdge;
+    /** True if the on screen position was flipped around the pivot on the\
+     * x position to avoid going off screen. */
+    public get pivotFlipX(): boolean {
+        return this._private.pivotFlipX;
     }
 
-    /** True if the on screen position was shifted a full height up to avoid going off screen */
-    public get dodgedBottomEdge(): boolean {
-        return this._private.dodgedBottomEdge;
+    /** True if the on screen position was flipped around the pivot on the\
+     * y position to avoid going off screen. */
+    public get pivotFlipY(): boolean {
+        return this._private.pivotFlipY;
     }
 
     /** The content width of the menu can't go below this value */
     public get minWidth(): number {
-        return this._private.minWidth;
+        return this._private.minSize.x;
     }
     public set minWidth(v: number) {
-        this._private.minWidth = v;
+        this._private.minSize.x = v;
         this._private.updateLayout();
     }
 
     /** The content height of the menu can't go below this value */
     public get minHeight(): number {
-        return this._private.minHeight;
+        return this._private.minSize.y;
     }
     public set minHeight(v: number) {
-        this._private.minHeight = v;
+        this._private.minSize.y = v;
         this._private.updateLayout();
     }
 
     /** The content width of the menu can't go above this value */
     public get maxWidth(): number {
-        return this._private.maxWidth;
+        return this._private.maxSize.x;
     }
     public set maxWidth(v: number) {
-        this._private.maxWidth = v;
+        this._private.maxSize.x = v;
         this._private.updateLayout();
     }
 
@@ -117,10 +133,10 @@ export class ContextMenu {
      * The menu will be scrollable if the content height exceeds it.
      */
     public get maxHeight(): number {
-        return this._private.maxHeight;
+        return this._private.maxSize.y;
     }
     public set maxHeight(v: number) {
-        this._private.maxHeight = v;
+        this._private.maxSize.y = v;
         this._private.updateLayout();
     }
 
@@ -130,7 +146,10 @@ export class ContextMenu {
 
     public static new(callback?: (k: ContextMenu) => void) {
         const k = new ContextMenu();
+        k.setLayoutPause(true);
         callback?.(k);
+        k.setLayoutPause(false);
+        k.updateLayout();
         return k;
     }
 
@@ -175,19 +194,34 @@ export class ContextMenu {
     }
 
     public setPosition(x: number, y: number) {
-        this._private.x = x;
-        this._private.y = y;
-        this._private.updateScreenPosition();
+        this._private.position.x = x;
+        this._private.position.y = y;
+        this._private.updateLayout();
+    }
+    
+    public setPivot(x: number, y: number) {
+        this._private.pivot.x = x;
+        this._private.pivot.y = y;
+        this._private.updateLayout();
+    }
+    
+    public setPivotOffset(x: number, y: number) {
+        this._private.pivotOffset.x = x;
+        this._private.pivotOffset.y = y;
+        this._private.updateLayout();
     }
 
-    public setHeaderPosition(pos: "top" | "bottom") {
-        this._private.setHeaderPosition(pos);
-        this._private.updateScreenPositionY();
+    public setLayoutPause(v: boolean) {
+        this._private.pauseLayoutUpdates = v;
     }
 
-    public setOffscreenOffset(x: number, y: number) {
-        this._private.offscreenOffsetX = x;
-        this._private.offscreenOffsetY = y;
-        this._private.updateScreenPosition();
+    public updateLayout() {
+        if(this._private.pauseLayoutUpdates) {
+            this._private.pauseLayoutUpdates = false;
+            this._private.updateLayout();
+            this._private.pauseLayoutUpdates = true;
+        } else {
+            this._private.updateLayout();
+        }
     }
 }

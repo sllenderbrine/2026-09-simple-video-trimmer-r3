@@ -18,7 +18,7 @@ export type HtmlEventMap<T> =
     never;
 
 /**
- * A single-callback event that triggers after a specified timeout.
+ * An HTML listener connected to an HTML event.
  */
 export class HtmlListener<T extends HtmlEventMapElement, K extends keyof HtmlEventMap<T>> {
     private _private: HtmlListenerPrivate<T, K>;
