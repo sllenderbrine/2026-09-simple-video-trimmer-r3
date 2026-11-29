@@ -7,6 +7,8 @@ document.body.oncontextmenu = e => e.preventDefault();
 
 document.documentElement.dataset.theme = "dark-flat";
 
+// TODO: when there isnt enough room to flip across the pivot, flip at the halfway point rather than when there is fully enough room to flip.
+
 let menu = ContextMenu.new(k => {
     k.setPivot(0, 0);
     k.setPivotOffset(0, 0);
