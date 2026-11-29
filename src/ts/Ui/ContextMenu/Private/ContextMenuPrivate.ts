@@ -287,8 +287,6 @@ export class ContextMenuPrivate {
             return;
         const pivotXm = (this.pivot.x + this.pivotOffset.x / this.size.x) - 0.5;
         const pivotYm = (this.pivot.y + this.pivotOffset.y / this.size.y) - 0.5;
-        this.headerPosition = ((pivotYm <= 0) !== this.pivotFlipY) ? "bottom" : "top"
-        this.containerEl.setAttribute("data-header-position", this.headerPosition);
         if(pivotXm <= 0) {
             const largeHalfW = (Math.abs(pivotXm) + 0.5) * this.size.x;
             // pivot is left of the menu's center
@@ -340,6 +338,8 @@ export class ContextMenuPrivate {
                 this.pivotFlipY = false;
             }
         }
+        this.headerPosition = ((pivotYm <= 0) !== this.pivotFlipY) ? "bottom" : "top"
+        this.containerEl.setAttribute("data-header-position", this.headerPosition);
         if(this.pivotFlipX) {
             this.topLeft.x = this.position.x + this.size.x * (this.pivot.x - 1) + this.pivotOffset.x;
         } else {
