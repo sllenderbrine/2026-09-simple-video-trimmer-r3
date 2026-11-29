@@ -8,9 +8,9 @@ document.body.oncontextmenu = e => e.preventDefault();
 document.documentElement.dataset.theme = "dark-flat";
 
 let menu = ContextMenu.new(k => {
-    k.setPivot(1, 1);
+    k.setPivot(0, 0);
     k.setPivotOffset(0, 0);
-    k.setPosition(350, 350);
+    k.setPosition(100, 100);
     k.setHeader("File Explorer");
     k.tdivider("Explorer");
     k.svgbutton("Move Up Directory", "back", 0.9, "Ctrl + Up Arrow");
