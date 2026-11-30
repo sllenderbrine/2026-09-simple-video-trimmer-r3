@@ -1,10 +1,32 @@
 import { ContextMenu } from "./ts/Ui/ContextMenu";
-import { HtmlListener } from "./ts/Utility";
+import { CssUtility, HtmlListener } from "./ts/Utility";
 
 document.documentElement.oncontextmenu = e => e.preventDefault();
 document.body.oncontextmenu = e => e.preventDefault();
 
-document.documentElement.dataset.theme = "light";
+function setTheme(theme: string, t: number = 0) {
+    let transitionStyle = CssUtility.adoptStyle(`
+        * {
+            transition: background-color ${t}s ease,
+                background-color ${t}s ease,
+                color ${t}s ease,
+                outline-color ${t}s ease,
+                border-color ${t}s ease,
+                box-shadow ${t}s ease,
+                filter ${t}s ease,
+                backdrop-filter ${t}s ease
+                !important;
+        }
+    `);
+    document.documentElement.dataset.theme = theme;
+    requestAnimationFrame(() => { transitionStyle.remove() });
+}
+
+function getTheme() {
+    return document.documentElement.dataset.theme;
+}
+
+setTheme("dark");
 
 // TODO: when there isnt enough room to flip across the pivot, flip at the halfway point rather than when there is fully enough room to flip.
 
@@ -16,7 +38,9 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
         k.setPosition(e.clientX, e.clientY);
         k.setHeader("Context Menu");
         k.tdivider("Buttons", true);
-        k.svgbutton("Icon Button With Keybind", "save-as", 1.1, "Ctrl + S");
+        k.svgbutton("Switch Theme", "save-as", 1.1, "Ctrl + S", null, () => {
+            setTheme(getTheme() === "dark" ? "light" : "dark", 0.5);
+        });
         k.svgbutton("Back", "undo", 0.9, "Ctrl + Z");
         k.svgbutton("Cancel", "cross", 0.85);
         k.tdivider(null, true);
@@ -34,7 +58,6 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
         const more2 = (k2: ContextMenu) => {
             k2.textbutton("Hello, World!");
             k2.textbutton("More...", false, more2);
-            k2.setHeader("More2");
         }
         k.textbutton("More...", true, k2 => {
             const g1 = k2.radiogroup();
@@ -43,7 +66,6 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
             k2.radiobutton("Value C", g1, false);
             k2.radiobutton("Value D", g1, false);
             k2.textbutton("More...", false, more2);
-            k2.setHeader("More1");
         });
     });
 }, null);
