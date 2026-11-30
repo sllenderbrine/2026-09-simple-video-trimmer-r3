@@ -237,4 +237,64 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         border-bottom-left-radius: 2px;
         border-bottom-right-radius: 2px;
     }
+
+    .contextmenu-radiobutton {
+        position: absolute;
+        width: 28px;
+        height: 24px;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .contextmenu-radiobuttoncontent {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        translate: -50% -50%;
+        left: 50%;
+        top: 50%;
+        background-color: transparent;
+        border: 2px solid var(--bw1);
+        outline: 2px solid var(--bw2);
+        box-sizing: border-box;
+        transition: background-color 0.1s ease, outline 0.1s ease;
+    }
+
+    .contextmenu-radiobutton[data-value="true"] {
+        .contextmenu-radiobuttoncontent {
+            background-color: var(--bw3);
+            outline: 2px solid var(--bw3);
+        }
+    }
+
+    .contextmenu-checkbox {
+        position: absolute;
+        width: 28px;
+        height: 24px;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .contextmenu-checkboxcontent {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        translate: -50% -50%;
+        left: 50%;
+        top: 50%;
+        background-color: transparent;
+        border: 2px solid var(--bw1);
+        outline: 2px solid var(--bw2);
+        box-sizing: border-box;
+        transition: background-color 0.1s ease, outline 0.1s ease;
+    }
+
+    .contextmenu-checkbox[data-value="true"] {
+        .contextmenu-checkboxcontent {
+            background-color: var(--bw3);
+            outline: 2px solid var(--bw3);
+        }
+    }
 `);

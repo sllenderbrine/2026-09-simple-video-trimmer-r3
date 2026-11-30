@@ -1,11 +1,17 @@
 import { CtxmButton } from "./CtxmButton";
 import { CtxmDivider } from "./CtxmDivider";
 import { ContextMenuPrivate } from "../Private/ContextMenuPrivate";
-import { CtxmButtonPrivate } from "../Private/CtxmButtonPrivate";
+import { EventOwner, Signal, SignalConnectionSettings } from "../../../Utility";
 
 export * from "./_css";
 
 export type ContextMenuChild = CtxmDivider | CtxmButton;
+
+export interface CtxmRadioGroup {
+    buttons: CtxmButton[];
+    selected: CtxmButton | null;
+    selectEvent: Signal<[selected: CtxmButton | null]>;
+}
 
 export class ContextMenu {
     private _private: ContextMenuPrivate;
@@ -181,17 +187,51 @@ export class ContextMenu {
         iconSrc: string,
         iconScale: number,
         keybind?: string | null,
-        onclick?: ((e: PointerEvent) => void) | null,
         childMenuCreator?: ((k: ContextMenu) => void) | null,
+        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
     ) {
         const btn = new CtxmButton(this);
         btn.setTitle(title);
         btn.setKeybind(keybind === undefined ? null : keybind);
         btn.setSvgIcon(iconSrc, iconScale);
-        if(onclick)
-            CtxmButtonPrivate.get(btn)!.interactEl.addEventListener("click", onclick);
         // if(childMenuCreator)
         //     btn.setChildCreator(childMenuCreator);
+        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+    }
+
+    public radiobutton(
+        title: string,
+        group: CtxmRadioGroup,
+        value: boolean,
+        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+    ) {
+        const btn = new CtxmButton(this);
+        btn.addRadioButton(group, value);
+        btn.setTitle(title);
+        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+    }
+
+    public radiogroup() {
+        const group: CtxmRadioGroup = {
+            buttons: [],
+            selected: null,
+            selectEvent: new Signal(),
+        };
+        return group;
+    }
+
+    public checkbox(
+        title: string,
+        value: boolean,
+        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+    ) {
+        const btn = new CtxmButton(this);
+        btn.addCheckbox(value);
+        btn.setTitle(title);
+        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
     }
 
     public setHeader(text?: string | null) {

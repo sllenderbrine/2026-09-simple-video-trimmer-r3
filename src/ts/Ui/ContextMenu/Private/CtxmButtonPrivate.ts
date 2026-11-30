@@ -1,5 +1,5 @@
-import { EventOwner, IntervalEvent, MathUtility, Signal } from "../../../Utility";
-import { ContextMenu, ContextMenuChild } from "../Public/ContextMenu";
+import { EventOwner, HtmlListener, IntervalEvent, MathUtility, Signal } from "../../../Utility";
+import { ContextMenu, ContextMenuChild, CtxmRadioGroup } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { ContextMenuPrivate } from "./ContextMenuPrivate";
 
@@ -8,6 +8,7 @@ const TEXT_PADDING = 12;
 const privateMap = new WeakMap<CtxmButton, CtxmButtonPrivate>();
 
 export class CtxmButtonPrivate {
+    public public: CtxmButton;
     public menu: ContextMenu;
     public keybindWidth = 0;
     public targetWidth = 0;
@@ -17,8 +18,9 @@ export class CtxmButtonPrivate {
     public textOverflowFlip = false;
     public textOverflowScrub = false;
     public width = 0;
+    public radioGroup?: CtxmRadioGroup;
     public overflowReadUpdate?: IntervalEvent;
-    public clickEvent = new Signal<[]>();
+    public clickEvent = new Signal<[e: PointerEvent]>();
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public interactEl: HTMLButtonElement;
@@ -26,8 +28,12 @@ export class CtxmButtonPrivate {
     public titleEl?: HTMLDivElement;
     public keybindEl?: HTMLDivElement;
     public prefixIconEl?: HTMLDivElement;
+    public radioButtonEl?: HTMLDivElement;
+    public checkboxEl?: HTMLDivElement;
+    public checkboxValue?: boolean;
     constructor(obj: CtxmButton, menu: ContextMenu) {
         privateMap.set(obj, this);
+        this.public = obj;
         this.menu = menu;
 
         this.containerEl = document.createElement("div");
@@ -137,6 +143,16 @@ export class CtxmButtonPrivate {
         this.interactEl.addEventListener("mousemove", e => {
             hoverX = e.clientX;
         });
+
+        this.interactEl.addEventListener("click", (e) => {
+            if(this.radioButtonEl !== undefined) {
+                this.setRadioButtonValue(true);
+            }
+            if(this.checkboxEl !== undefined) {
+                this.setCheckboxValue(!(this.checkboxValue ?? false));
+            }
+            this.clickEvent.fire(e);
+        })
     }
 
     public static get(obj: CtxmButton) {
@@ -146,6 +162,12 @@ export class CtxmButtonPrivate {
     public updateTargetWidth() {
         this.targetWidth = 0;
         if(this.prefixIconEl !== undefined) {
+            this.targetWidth += 30;
+        }
+        if(this.radioButtonEl !== undefined) {
+            this.targetWidth += 30;
+        }
+        if(this.checkboxEl !== undefined) {
             this.targetWidth += 30;
         }
         if(this.titleEl) {
@@ -173,6 +195,16 @@ export class CtxmButtonPrivate {
         if(this.prefixIconEl !== undefined) {
             left += 6;
             this.prefixIconEl.style.left = left + "px";
+            left += 24;
+        }
+        if(this.radioButtonEl !== undefined) {
+            left += 6;
+            this.radioButtonEl.style.left = left + "px";
+            left += 24;
+        }
+        if(this.checkboxEl !== undefined) {
+            left += 6;
+            this.checkboxEl.style.left = left + "px";
             left += 24;
         }
         if(this.keybindEl !== undefined) {
@@ -279,5 +311,60 @@ export class CtxmButtonPrivate {
         this.interactEl.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : "4px";
         this.interactEl.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : "4px";
         this.interactEl.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : "4px";
+    }
+
+    public addRadioButton(group: CtxmRadioGroup, value?: boolean) {
+        if(this.radioButtonEl === undefined) {
+            this.radioButtonEl = document.createElement("div");
+            this.radioButtonEl.classList.add("contextmenu-radiobutton");
+            this.radioButtonEl.innerHTML = "<div class='contextmenu-radiobuttoncontent'></div>";
+            this.containerEl.appendChild(this.radioButtonEl);
+            group.buttons.push(this.public);
+            this.radioGroup = group;
+            if(value === true)
+                this.setRadioButtonValue(true);
+        }
+    }
+
+    public setRadioButtonValue(value: boolean) {
+        if(this.radioButtonEl === undefined)
+            return;
+        if(value && this.radioGroup!.selected !== this.public) {
+            this.radioGroup!.selected = this.public;
+            for(const btn of this.radioGroup!.buttons) {
+                CtxmButtonPrivate.get(btn)!.updateRadioButtonValue();
+            }
+            this.radioGroup!.selectEvent.fire(this.public);
+        } else if(!value && this.radioGroup!.selected === this.public) {
+            this.radioGroup!.selected = null;
+            for(const btn of this.radioGroup!.buttons) {
+                CtxmButtonPrivate.get(btn)!.updateRadioButtonValue();
+            }
+            this.radioGroup!.selectEvent.fire(null);
+        }
+    }
+
+    public updateRadioButtonValue() {
+        if(this.radioButtonEl === undefined)
+            return;
+        const value = this.radioGroup!.selected === this.public;
+        this.radioButtonEl.setAttribute("data-value", (value ?? false).toString());
+    }
+
+    public addCheckbox(value?: boolean) {
+        if(this.checkboxEl === undefined) {
+            this.checkboxEl = document.createElement("div");
+            this.checkboxEl.classList.add("contextmenu-checkbox");
+            this.checkboxEl.innerHTML = "<div class='contextmenu-checkboxcontent'></div>";
+            this.containerEl.appendChild(this.checkboxEl);
+            this.setCheckboxValue(value ?? false);
+        }
+    }
+
+    public setCheckboxValue(value: boolean) {
+        this.checkboxValue = value;
+        if(this.checkboxEl === undefined)
+            return;
+        this.checkboxEl.setAttribute("data-value", (value ?? false).toString());
     }
 }

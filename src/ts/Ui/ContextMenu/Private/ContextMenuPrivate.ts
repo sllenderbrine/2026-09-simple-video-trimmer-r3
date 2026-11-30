@@ -132,6 +132,15 @@ export class ContextMenuPrivate {
         new HtmlListener(window, "resize", () => {
             this.updateLayout();
         }, this.eventOwner);
+
+        let openTime = performance.now();
+        new HtmlListener(window, "mousedown", e => {
+            if(performance.now() - openTime < 200)
+                return;
+            if(!this.isInDescendingRect(e.clientX, e.clientY)) {
+                this.remove();
+            }
+        }, this.eventOwner);
     }
 
     public static get(obj: ContextMenu) {
@@ -466,5 +475,19 @@ export class ContextMenuPrivate {
         setTimeout(() => {
             this.containerEl.remove();
         }, dur);
+    }
+
+    public isInDescendingRect(x: number, y: number): boolean {
+        if(
+            x < this.topLeft.x
+            || x > this.topLeft.x + this.size.x
+            || y < this.topLeft.y
+            || y > this.topLeft.y + this.size.y
+        ) {
+            if(this.childMenu === null)
+                return false;
+            return this.childMenu.isInDescendingRect(x, y);
+        }
+        return true;
     }
 }

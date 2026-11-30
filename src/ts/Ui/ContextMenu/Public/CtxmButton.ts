@@ -1,4 +1,4 @@
-import { ContextMenu } from "./ContextMenu";
+import { ContextMenu, CtxmRadioGroup } from "./ContextMenu";
 import { CtxmButtonPrivate } from "../Private/CtxmButtonPrivate";
 import { ContextMenuPrivate } from "../Private/ContextMenuPrivate";
 
@@ -11,6 +11,26 @@ export class CtxmButton {
 
     public get menu() {
         return this._private.menu;
+    }
+
+    public get clickEvent() {
+        return this._private.clickEvent;
+    }
+
+    public get title() {
+        return this._private.titleEl?.textContent;
+    }
+
+    public get checkboxValue() {
+        return this._private.checkboxValue;
+    }
+
+    public get radioGroup() {
+        return this._private.radioGroup;
+    }
+
+    public get radioButtonValue() {
+        return this._private.radioGroup?.selected === this;
     }
 
     public setTitle(text: string | null) {
@@ -37,5 +57,13 @@ export class CtxmButton {
             this._private.setPrefixIconScale(scale);
         const menuPrivate = ContextMenuPrivate.get(this.menu)!;
         menuPrivate.updateLayout();
+    }
+    
+    public addRadioButton(group: CtxmRadioGroup, value?: boolean) {
+        this._private.addRadioButton(group, value);
+    }
+    
+    public addCheckbox(value?: boolean) {
+        this._private.addCheckbox(value);
     }
 }
