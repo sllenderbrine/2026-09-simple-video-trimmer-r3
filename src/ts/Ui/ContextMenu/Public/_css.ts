@@ -5,8 +5,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         .contextmenu-background {
         }
         .contextmenu-prefixicon {
-            background-color: rgb(32, 32, 33);
-            color: rgb(97, 100, 101);
+            background-color: var(--bw1b);
         }
     }
 
@@ -156,6 +155,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         pointer-events: none;
         text-align: center;
         align-content: center;
+        color: var(--bw3);
 
         svg {
             width: 100%;
@@ -165,24 +165,23 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
 
     .contextmenu-scrollbar {
         position: absolute;
-        background-color: rgba(255, 255, 255, 1);
+        background-color: var(--bw2);
         width: 4px;
         height: 50%;
         right: 6px;
         border-radius: 4px;
         top: 0px;
-        opacity: 0.25;
-        transition: opacity 0.2s ease;
+        transition: background-color 0.2s ease;
         pointer-events: none;
         user-select: none;
     }
 
     .contextmenu[data-scrollbar-visible="false"][data-scrollbar-hover="false"] .contextmenu-scrollbar {
-        opacity: 0.05;
+        background-color: var(--bw1b);
     }
 
     .contextmenu[data-scrollbar-hover="true"] .contextmenu-scrollbar {
-        opacity: 0.6;
+        background-color: var(--bw3b);
     }
 
     .contextmenu-scrollbarinteract {
@@ -255,15 +254,16 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         left: 50%;
         top: 50%;
         background-color: transparent;
-        border: 2px solid var(--bw1);
+        border: 5px solid var(--bw1);
         outline: 2px solid var(--bw2);
         box-sizing: border-box;
-        transition: background-color 0.1s ease, outline 0.1s ease;
+        transition: border 0.1s ease, background-color 0.1s ease, outline 0.1s ease;
     }
 
     .contextmenu-radiobutton[data-value="true"] {
         .contextmenu-radiobuttoncontent {
             background-color: var(--bw3);
+            border: 2px solid var(--bw1);
             outline: 2px solid var(--bw3);
         }
     }
@@ -278,23 +278,40 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
 
     .contextmenu-checkboxcontent {
         position: absolute;
-        width: 10px;
-        height: 10px;
         border-radius: 2px;
         translate: -50% -50%;
+        width: 10px;
+        height: 10px;
         left: 50%;
         top: 50%;
         background-color: transparent;
-        border: 2px solid var(--bw1);
+        border: 5px solid var(--bw1);
         outline: 2px solid var(--bw2);
         box-sizing: border-box;
-        transition: background-color 0.1s ease, outline 0.1s ease;
+        transition: border 0.1s ease, background-color 0.1s ease, outline 0.1s ease;
     }
 
     .contextmenu-checkbox[data-value="true"] {
         .contextmenu-checkboxcontent {
             background-color: var(--bw3);
+            border: 2px solid var(--bw1);
             outline: 2px solid var(--bw3);
+        }
+    }
+
+    .contextmenu-expandicon {
+        position: absolute;
+        width: 28px;
+        height: 24px;
+        user-select: none;
+        pointer-events: none;
+        text-align: center;
+        align-content: center;
+        color: var(--bw3);
+
+        svg {
+            width: 100%;
+            height: 100%;
         }
     }
 `);

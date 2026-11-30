@@ -7,6 +7,7 @@ const WIDTH_PADDING = 8;
 const privateMap = new WeakMap<CtxmDivider, CtxmDividerPrivate>();
 
 export class CtxmDividerPrivate {
+    public prefixMargin = false;
     public containerEl: HTMLDivElement;
     public rightEl?: HTMLDivElement;
     public titleEl?: HTMLDivElement;
@@ -38,15 +39,21 @@ export class CtxmDividerPrivate {
     }
 
     public setWidth(width: number) {
+        let left = 8;
+        if(this.prefixMargin)
+            left += 34;
         if(this.titleEl !== undefined) {
             this.rightEl!.style.right = (8 + (this.menu.hasScrollbar ? 10 : 0)) + "px";
-            this.containerEl.style.left = "8px";
-            this.rightEl!.style.width = (width - this.titleEl.offsetWidth - 64 + (this.menu.hasScrollbar ? -4 : 0)) + "px";
-            this.titleEl.style.left = 48 + "px"
-            this.containerEl.style.width = 32 + "px";
+            this.containerEl.style.left = left + "px";
+            left += this.prefixMargin ? 20 : 40;
+            this.titleEl.style.left = left + "px"
+            left += 16
+            this.rightEl!.style.width = (width - this.titleEl.offsetWidth - left + (this.menu.hasScrollbar ? -4 : 0)) + "px";
+            this.containerEl.style.width = (this.prefixMargin ? 12 : 32) + "px";
         } else {
-            this.containerEl.style.left = "8px";
-            this.containerEl.style.width = (width - 16 + (this.menu.hasScrollbar ? -4 : 0)) + "px";
+            this.containerEl.style.left = left + "px";
+            left += 8;
+            this.containerEl.style.width = (width - left + (this.menu.hasScrollbar ? -4 : 0)) + "px";
         }
     }
 
@@ -71,5 +78,9 @@ export class CtxmDividerPrivate {
             delete this.titleEl;
             delete this.rightEl;
         }
+    }
+
+    public setPrefixMargin(value: boolean) {
+        this.prefixMargin = value;
     }
 }

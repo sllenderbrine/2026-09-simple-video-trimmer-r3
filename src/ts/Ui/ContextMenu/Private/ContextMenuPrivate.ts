@@ -1,4 +1,4 @@
-import { EventOwner, HtmlListener, MathUtility, Vec2 } from "../../../Utility";
+import { EventOwner, HtmlListener, MathUtility, TimeoutEvent, Vec2 } from "../../../Utility";
 import { ContextMenu, ContextMenuChild } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { CtxmDivider } from "../Public/CtxmDivider";
@@ -24,6 +24,8 @@ export class ContextMenuPrivate {
     public children: ContextMenuChild[] = [];
     public childMenu: ContextMenuPrivate | null = null;
     public parentMenu: ContextMenuPrivate | null = null;
+    public parentButton: CtxmButtonPrivate | null = null;
+    public unhoverHideEvent: TimeoutEvent | null = null;
     public size = Vec2.zero();
     public targetSize = Vec2.zero();
     public position = Vec2.zero();
@@ -34,6 +36,8 @@ export class ContextMenuPrivate {
     public pivotOffset = Vec2.zero();
     public pivotFlipX = false;
     public pivotFlipY = false;
+    public hovering = false;
+    public hoveringDescending = false;
     public hasScrollbar = false;
     public scrollbarHidden = false;
     public scrollbarScrub = false;
@@ -55,21 +59,24 @@ export class ContextMenuPrivate {
     public visualEl: HTMLDivElement;
     constructor(
         obj: ContextMenu,
-        parentMenu?: ContextMenu,
+        parent?: CtxmButton,
     ) {
         privateMap.set(obj, this);
         this.public = obj;
 
-        if(parentMenu === undefined) {
+        if(parent === undefined) {
             if(ContextMenuPrivate.menu !== null)
                 ContextMenuPrivate.menu.remove();
             ContextMenuPrivate.menu = this;
         } else {
-            const parentPrivate = ContextMenuPrivate.get(parentMenu)!;
-            this.parentMenu = parentPrivate;
-            if(parentPrivate.childMenu !== null)
-                parentPrivate.childMenu.remove();
+            const parentPrivate = CtxmButtonPrivate.get(parent)!;
+            this.parentButton = parentPrivate;
             parentPrivate.childMenu = this;
+            const parentMenuPrivate = ContextMenuPrivate.get(parentPrivate.menu)!;
+            this.parentMenu = parentMenuPrivate;
+            if(parentMenuPrivate.childMenu !== null)
+                parentMenuPrivate.childMenu.remove();
+            parentMenuPrivate.childMenu = this;
         }
     
         this.containerEl = document.createElement("div");
@@ -120,11 +127,15 @@ export class ContextMenuPrivate {
         });
 
         this.containerEl.addEventListener("mouseenter", () => {
+            this.hovering = true;
+            this.updateAncestorsHoveringDescending();
             this.scrollbarHidden = false;
             this.containerEl.setAttribute("data-scrollbar-visible", "true");
         });
 
         this.containerEl.addEventListener("mouseleave", () => {
+            this.hovering = false;
+            this.updateAncestorsHoveringDescending();
             this.scrollbarHidden = true;
             this.containerEl.setAttribute("data-scrollbar-visible", "false");
         });
@@ -137,10 +148,12 @@ export class ContextMenuPrivate {
         new HtmlListener(window, "mousedown", e => {
             if(performance.now() - openTime < 200)
                 return;
-            if(!this.isInDescendingRect(e.clientX, e.clientY)) {
+            if(!this.isInRectDescending(e.clientX, e.clientY)) {
                 this.remove();
             }
         }, this.eventOwner);
+
+        this.updateAncestorsHoveringDescending();
     }
 
     public static get(obj: ContextMenu) {
@@ -308,11 +321,10 @@ export class ContextMenuPrivate {
         this.updateScreenPosition();
     }
 
-    public updateScreenPosition() {
+    public updateScreenPositionXPass() {
         if(this.pauseLayoutUpdates)
             return;
         const pivotXm = (this.pivot.x + this.pivotOffset.x / this.size.x) - 0.5;
-        const pivotYm = (this.pivot.y + this.pivotOffset.y / this.size.y) - 0.5;
         if(pivotXm <= 0) {
             const largeHalfW = (Math.abs(pivotXm) + 0.5) * this.size.x;
             // pivot is left of the menu's center
@@ -338,6 +350,19 @@ export class ContextMenuPrivate {
                 this.pivotFlipX = false;
             }
         }
+        if(this.pivotFlipX) {
+            this.topLeft.x = this.position.x + this.size.x * (this.pivot.x - 1) + this.pivotOffset.x;
+        } else {
+            this.topLeft.x = this.position.x - this.size.x * this.pivot.x - this.pivotOffset.x;
+        }
+        this.topLeft.x = MathUtility.clamp(this.topLeft.x, 6, window.innerWidth - 6 - this.size.x);
+        this.containerEl.style.left = this.topLeft.x + "px";
+    }
+
+    public updateScreenPositionYPass() {
+        if(this.pauseLayoutUpdates)
+            return;
+        const pivotYm = (this.pivot.y + this.pivotOffset.y / this.size.y) - 0.5;
         if(pivotYm <= 0) {
             // pivot is above menu's center
             const largeHalfH = (Math.abs(pivotYm) + 0.5) * this.size.y;
@@ -366,17 +391,11 @@ export class ContextMenuPrivate {
         }
         this.headerPosition = ((pivotYm <= 0) !== this.pivotFlipY) ? "bottom" : "top"
         this.containerEl.setAttribute("data-header-position", this.headerPosition);
-        if(this.pivotFlipX) {
-            this.topLeft.x = this.position.x + this.size.x * (this.pivot.x - 1) + this.pivotOffset.x;
-        } else {
-            this.topLeft.x = this.position.x - this.size.x * this.pivot.x - this.pivotOffset.x;
-        }
         if(this.pivotFlipY) {
             this.topLeft.y = this.position.y + this.size.y * (this.pivot.y - 1) + this.pivotOffset.y;
         } else {
             this.topLeft.y = this.position.y - this.size.y * this.pivot.y - this.pivotOffset.y;
         }
-        this.topLeft.x = MathUtility.clamp(this.topLeft.x, 6, window.innerWidth - 6 - this.size.x);
         if(this.headerEl === undefined) {
             this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6, window.innerHeight - 6 - this.size.y);
         } else {
@@ -386,8 +405,26 @@ export class ContextMenuPrivate {
                 this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6, window.innerHeight - 6 - 16 - this.size.y);
             }
         }
-        this.containerEl.style.left = this.topLeft.x + "px";
         this.containerEl.style.top = this.topLeft.y + "px";
+    }
+
+    public updateScreenPosition() {
+        if(this.parentButton !== null) {
+            this.pivot.y = 0;
+            this.position.x = this.parentMenu!.topLeft.x + this.parentMenu!.size.x;
+            this.position.y = this.parentMenu!.topLeft.y + this.parentButton.top - this.parentMenu!.public.scrollTop;
+        }
+        this.updateScreenPositionXPass();
+        this.updateScreenPositionYPass();
+        if(this.parentButton !== null && this.pivotFlipX) {
+            this.position.y += 24;
+            this.updateScreenPositionYPass();
+            if(this.pivotFlipY) {
+                this.pivot.y = 1;
+                this.position.y = this.parentMenu!.topLeft.y + this.parentButton.top - this.parentMenu!.public.scrollTop;
+                this.updateScreenPositionYPass();
+            }
+        }
     }
 
     public setHeader(text?: string | null) {
@@ -405,16 +442,26 @@ export class ContextMenuPrivate {
         }
     }
 
+    public getIsPivotRight() {
+        return (this.pivot.x > 0.5) !== this.pivotFlipX;
+    }
+
+    public getIsPivotBottom() {
+        return (this.pivot.y > 0.5) !== this.pivotFlipY;
+    }
+
     public animateOpen() {
         const dur = 200;
         let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
         let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
-        if(this.pivotFlipX) oX = 100 - oX;
-        if(this.pivotFlipY) oY = 100 - oY;
+        const pivotRight = this.getIsPivotRight();
+        const pivotBottom = this.getIsPivotBottom();
+        if(pivotRight) oX = 100 - oX;
+        if(pivotBottom) oY = 100 - oY;
         this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
         this.visualEl.animate([
-            { scale: "0.5", opacity: "0", height: "0cqh", top: this.pivotFlipY ? "100%" : "0%" },
-            { scale: "1", opacity: "1", height: "100cqh", top: this.pivotFlipY ? "0%" : "0%" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottom ? "100%" : "0%" },
+            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottom ? "0%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "0cqh" },
@@ -434,15 +481,17 @@ export class ContextMenuPrivate {
         const dur = 200;
         let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
         let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
-        if(this.pivotFlipX) oX = 100 - oX;
-        if(this.pivotFlipY) oY = 100 - oY;
+        const pivotRight = this.getIsPivotRight();
+        const pivotBottom = this.getIsPivotBottom();
+        if(pivotRight) oX = 100 - oX;
+        if(pivotBottom) oY = 100 - oY;
         this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
         this.visualEl.getAnimations().forEach(v => v.cancel());
         this.contentScrollEl.getAnimations().forEach(v => v.cancel());
         this.backgroundContainerEl.getAnimations().forEach(v => v.cancel());
         this.visualEl.animate([
-            { scale: "1", opacity: "1", height: "100cqh", top: this.pivotFlipY ? "0%" : "0%" },
-            { scale: "0.5", opacity: "0", height: "0cqh", top: this.pivotFlipY ? "100%" : "0%" },
+            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottom ? "0%" : "0%" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottom ? "100%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "100cqh" },
@@ -467,6 +516,8 @@ export class ContextMenuPrivate {
             ContextMenuPrivate.menu = null;
         if(this.parentMenu !== null && this.parentMenu.childMenu === this)
             this.parentMenu.childMenu = null;
+        if(this.parentButton !== null && this.parentButton.childMenu === this)
+            this.parentButton.childMenu = null;
         this.parentMenu = null;
         if(this.childMenu !== null)
             this.childMenu.remove();
@@ -477,7 +528,7 @@ export class ContextMenuPrivate {
         }, dur);
     }
 
-    public isInDescendingRect(x: number, y: number): boolean {
+    public isInRectDescending(x: number, y: number): boolean {
         if(
             x < this.topLeft.x
             || x > this.topLeft.x + this.size.x
@@ -486,8 +537,36 @@ export class ContextMenuPrivate {
         ) {
             if(this.childMenu === null)
                 return false;
-            return this.childMenu.isInDescendingRect(x, y);
+            return this.childMenu.isInRectDescending(x, y);
         }
         return true;
+    }
+
+    public isHoveringDescending(): boolean {
+        if(this.hovering)
+            return true;
+        if(this.childMenu === null)
+            return false;
+        return this.childMenu.isHoveringDescending();
+    }
+
+    public updateAncestorsHoveringDescending() {
+        this.hoveringDescending = this.isHoveringDescending();
+        this.updateUnhoverHide(); 
+        this.parentMenu?.updateAncestorsHoveringDescending();
+    }
+
+    public updateUnhoverHide() {
+        if(this.parentMenu === null)
+            return;
+        const shouldShow = this.hoveringDescending || this.parentButton!.hovering;
+        if(shouldShow && this.unhoverHideEvent !== null) {
+            this.unhoverHideEvent.disconnect();
+            this.unhoverHideEvent = null;
+        } else if(!shouldShow && this.unhoverHideEvent === null) {
+            this.unhoverHideEvent = new TimeoutEvent(() => {
+                this.remove();
+            }, 200, this.eventOwner);
+        }
     }
 }

@@ -66,4 +66,12 @@ export class CtxmButton {
     public addCheckbox(value?: boolean) {
         this._private.addCheckbox(value);
     }
+    
+    public setPrefixMargin(value: boolean) {
+        this._private.setPrefixMargin(value);
+    }
+
+    public setChildCreator(callback: (k: ContextMenu) => void) {
+        this._private.setChildCreator(callback);
+    }
 }

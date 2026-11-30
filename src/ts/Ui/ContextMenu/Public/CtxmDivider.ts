@@ -18,4 +18,8 @@ export class CtxmDivider {
         const menuPrivate = ContextMenuPrivate.get(this.menu)!;
         menuPrivate.updateLayout();
     }
+
+    public setPrefixMargin(value: boolean) {
+        this._private.setPrefixMargin(value);
+    }
 }

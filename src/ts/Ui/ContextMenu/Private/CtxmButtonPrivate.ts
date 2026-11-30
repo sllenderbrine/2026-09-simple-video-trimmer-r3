@@ -13,11 +13,17 @@ export class CtxmButtonPrivate {
     public keybindWidth = 0;
     public targetWidth = 0;
     public prefixIconScale = 1;
-    public textOverflow = false;
     public textOverflowX = 0;
+    public width = 0;
+    public top = 0;
+    public textOverflow = false;
     public textOverflowFlip = false;
     public textOverflowScrub = false;
-    public width = 0;
+    public prefixMargin = false;
+    public hovering = false;
+    public checkboxValue?: boolean;
+    public childCreator?: (k: ContextMenu) => void;
+    public childMenu: ContextMenuPrivate | null = null;
     public radioGroup?: CtxmRadioGroup;
     public overflowReadUpdate?: IntervalEvent;
     public clickEvent = new Signal<[e: PointerEvent]>();
@@ -30,7 +36,7 @@ export class CtxmButtonPrivate {
     public prefixIconEl?: HTMLDivElement;
     public radioButtonEl?: HTMLDivElement;
     public checkboxEl?: HTMLDivElement;
-    public checkboxValue?: boolean;
+    public expandIconEl?: HTMLDivElement;
     constructor(obj: CtxmButton, menu: ContextMenu) {
         privateMap.set(obj, this);
         this.public = obj;
@@ -152,6 +158,23 @@ export class CtxmButtonPrivate {
                 this.setCheckboxValue(!(this.checkboxValue ?? false));
             }
             this.clickEvent.fire(e);
+        });
+
+        this.interactEl.addEventListener("mouseenter", () => {
+            this.hovering = true;
+            if(this.childMenu !== null) {
+                this.childMenu.updateUnhoverHide();
+            }
+            if(this.childCreator !== undefined && this.childMenu === null) {
+                ContextMenu.new(this.childCreator, this.public);
+            }
+        })
+
+        this.interactEl.addEventListener("mouseleave", () => {
+            this.hovering = false;
+            if(this.childMenu !== null) {
+                this.childMenu.updateUnhoverHide();
+            }
         })
     }
 
@@ -161,6 +184,9 @@ export class CtxmButtonPrivate {
 
     public updateTargetWidth() {
         this.targetWidth = 0;
+        if(this.prefixMargin) {
+            this.targetWidth += 30;
+        }
         if(this.prefixIconEl !== undefined) {
             this.targetWidth += 30;
         }
@@ -180,9 +206,13 @@ export class CtxmButtonPrivate {
             this.targetWidth += this.keybindWidth + TEXT_PADDING * 2;
             this.keybindEl.style.width = s;
         }
+        if(this.expandIconEl !== undefined) {
+            this.targetWidth += 30;
+        }
     }
 
     public setTop(top: number) {
+        this.top = top;
         this.containerEl.style.top = top + "px";
         this.interactEl.style.top = top + "px";
     }
@@ -192,6 +222,10 @@ export class CtxmButtonPrivate {
         this.containerEl.style.width = width + "px";
         let left = 0;
         let right = 0;
+        if(this.prefixMargin) {
+            left += 6;
+            left += 24;
+        }
         if(this.prefixIconEl !== undefined) {
             left += 6;
             this.prefixIconEl.style.left = left + "px";
@@ -206,6 +240,11 @@ export class CtxmButtonPrivate {
             left += 6;
             this.checkboxEl.style.left = left + "px";
             left += 24;
+        }
+        if(this.expandIconEl !== undefined) {
+            right += 6;
+            this.expandIconEl.style.right = right + "px";
+            right += 24;
         }
         if(this.keybindEl !== undefined) {
             this.keybindEl.style.width = this.keybindWidth + "px";
@@ -366,5 +405,28 @@ export class CtxmButtonPrivate {
         if(this.checkboxEl === undefined)
             return;
         this.checkboxEl.setAttribute("data-value", (value ?? false).toString());
+    }
+
+    public setPrefixMargin(value: boolean) {
+        this.prefixMargin = value;
+    }
+
+    public setChildCreator(callback: (k: ContextMenu) => void) {
+        if(this.expandIconEl === undefined) {
+            this.expandIconEl = document.createElement("div");
+            this.expandIconEl.classList.add("contextmenu-expandicon");
+            this.containerEl.appendChild(this.expandIconEl);
+            let icon = this.expandIconEl;
+            fetch("./src/icons/triangle-fill.svg").then(res => res.text()).then(text => {
+                console.log(text);
+                icon.innerHTML = text;
+                const svg = icon.querySelector("svg");
+                if(svg !== null) {
+                    svg.style.scale = "0.6";
+                    svg.style.rotate = "90deg";
+                }
+            });
+        }
+        this.childCreator = callback;
     }
 }

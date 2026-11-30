@@ -15,8 +15,8 @@ export interface CtxmRadioGroup {
 
 export class ContextMenu {
     private _private: ContextMenuPrivate;
-    constructor() {
-        this._private = new ContextMenuPrivate(this);
+    constructor(parent?: CtxmButton) {
+        this._private = new ContextMenuPrivate(this, parent);
     }
 
     /**
@@ -73,6 +73,14 @@ export class ContextMenu {
     public set pivotOffsetY(v: number) {
         this._private.pivotOffset.y = v;
         this._private.updateScreenPosition();
+    }
+
+    public get left() {
+        return this._private.topLeft.x;
+    }
+
+    public get top() {
+        return this._private.topLeft.y;
     }
 
     /** The target content width of the menu */
@@ -150,12 +158,16 @@ export class ContextMenu {
         return this._private.hasScrollbar;
     }
 
+    public get scrollTop() {
+        return this._private.interactScrollEl.scrollTop;
+    }
+
     public animateOpen() {
         this._private.animateOpen();
     }
 
-    public static new(callback?: (k: ContextMenu) => void) {
-        const k = new ContextMenu();
+    public static new(callback?: (k: ContextMenu) => void, parent?: CtxmButton) {
+        const k = new ContextMenu(parent);
         k.setLayoutPause(true);
         callback?.(k);
         k.setLayoutPause(false);
@@ -176,10 +188,26 @@ export class ContextMenu {
         return k;
     }
 
-    public tdivider(title?: string | null) {
+    public tdivider(title?: string | null, margin?: boolean) {
         const div = new CtxmDivider(this);
         div.setTitle(title);
+        div.setPrefixMargin(margin ?? false);
         return div;
+    }
+
+    public textbutton(
+        title: string,
+        margin?: boolean,
+        childMenuCreator?: ((k: ContextMenu) => void) | null,
+        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+    ) {
+        const btn = new CtxmButton(this);
+        btn.setPrefixMargin(margin ?? false);
+        btn.setTitle(title);
+        if(childMenuCreator)
+            btn.setChildCreator(childMenuCreator);
+        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
     }
 
     public svgbutton(
@@ -195,8 +223,8 @@ export class ContextMenu {
         btn.setTitle(title);
         btn.setKeybind(keybind === undefined ? null : keybind);
         btn.setSvgIcon(iconSrc, iconScale);
-        // if(childMenuCreator)
-        //     btn.setChildCreator(childMenuCreator);
+        if(childMenuCreator)
+            btn.setChildCreator(childMenuCreator);
         if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
     }
 
