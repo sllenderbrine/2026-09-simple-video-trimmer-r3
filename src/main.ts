@@ -34,6 +34,7 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
         const more2 = (k2: ContextMenu) => {
             k2.textbutton("Hello, World!");
             k2.textbutton("More...", false, more2);
+            k2.setHeader("More2");
         }
         k.textbutton("More...", true, k2 => {
             const g1 = k2.radiogroup();
@@ -42,6 +43,7 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
             k2.radiobutton("Value C", g1, false);
             k2.radiobutton("Value D", g1, false);
             k2.textbutton("More...", false, more2);
+            k2.setHeader("More1");
         });
     });
 }, null);

@@ -16,7 +16,7 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         --border-radius: 4px;
         border-radius: var(--border-radius);
         z-index: 20;
-        filter: drop-shadow(0px 0px 12px rgba(0, 0, 0, 0.25));
+        box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.25);
     }
 
     .contextmenu-backgroundcontainer {
@@ -223,6 +223,8 @@ export const CONTEXTMENU_STYLE = CssUtility.adoptStyle(`
         color: color-mix(in srgb, var(--bw3) 50%, transparent);
         outline: 2px solid var(--bw1);
         z-index: -1;
+        backdrop-filter: brightness(0.5) blur(4px);
+        box-shadow: 0px 0px 12px rgba(0, 0, 0, 0.25);
     }
 
     .contextmenu[data-header-position="top"] .contextmenu-header {

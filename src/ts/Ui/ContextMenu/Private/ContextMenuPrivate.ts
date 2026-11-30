@@ -389,7 +389,7 @@ export class ContextMenuPrivate {
                 this.pivotFlipY = false;
             }
         }
-        this.headerPosition = ((pivotYm <= 0) !== this.pivotFlipY) ? "bottom" : "top"
+        this.headerPosition = this.getIsPivotBottom() ? "top" : "bottom"
         this.containerEl.setAttribute("data-header-position", this.headerPosition);
         if(this.pivotFlipY) {
             this.topLeft.y = this.position.y + this.size.y * (this.pivot.y - 1) + this.pivotOffset.y;
@@ -566,7 +566,7 @@ export class ContextMenuPrivate {
         } else if(!shouldShow && this.unhoverHideEvent === null) {
             this.unhoverHideEvent = new TimeoutEvent(() => {
                 this.remove();
-            }, 200, this.eventOwner);
+            }, 300, this.eventOwner);
         }
     }
 }
