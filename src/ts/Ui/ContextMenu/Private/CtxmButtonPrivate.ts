@@ -1,4 +1,4 @@
-import { EventOwner, HtmlListener, IntervalEvent, MathUtility, Signal } from "../../../Utility";
+import { EventOwner, IntervalEvent, MathUtility, Signal } from "../../../Utility";
 import { ContextMenu, ContextMenuChild, CtxmRadioGroup } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { ContextMenuPrivate } from "./ContextMenuPrivate";

@@ -2,8 +2,6 @@ import { ContextMenu } from "../Public/ContextMenu";
 import { CtxmDivider } from "../Public/CtxmDivider";
 import { ContextMenuPrivate } from "./ContextMenuPrivate";
 
-const WIDTH_PADDING = 8;
-
 const privateMap = new WeakMap<CtxmDivider, CtxmDividerPrivate>();
 
 export class CtxmDividerPrivate {
