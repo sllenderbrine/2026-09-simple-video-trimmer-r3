@@ -53,6 +53,7 @@ export namespace CtxmCss {
             user-select: none;
             border-radius: ${menuBorderRadius}px;
             z-index: 20;
+            transition: left 0.05s linear, top 0.05s linear;
         }
 
         .contextmenu-backgroundcontainer {

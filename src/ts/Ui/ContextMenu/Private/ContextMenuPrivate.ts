@@ -356,7 +356,7 @@ export class ContextMenuPrivate {
             this.topLeft.x = this.position.x - this.size.x * this.pivot.x - this.pivotOffset.x;
         }
         this.topLeft.x = MathUtility.clamp(this.topLeft.x, 6, window.innerWidth - 6 - this.size.x);
-        this.containerEl.style.left = this.topLeft.x + "px";
+        this.containerEl.style.left = `calc(round(down, ${this.topLeft.x}px, 4px) + 2px)`;
     }
 
     public updateScreenPositionYPass() {
@@ -405,7 +405,7 @@ export class ContextMenuPrivate {
                 this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6, window.innerHeight - 6 - 16 - this.size.y);
             }
         }
-        this.containerEl.style.top = this.topLeft.y + "px";
+        this.containerEl.style.top = `calc(round(down, ${this.topLeft.y}px, 4px) + 2px)`;
     }
 
     public updateScreenPosition() {
