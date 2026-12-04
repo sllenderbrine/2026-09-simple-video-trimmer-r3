@@ -26,7 +26,7 @@ export class CtxmButtonPrivate {
     public childMenu: ContextMenuPrivate | null = null;
     public radioGroup?: CtxmRadioGroup;
     public overflowReadUpdate?: IntervalEvent;
-    public clickEvent = new Signal<[e: PointerEvent]>();
+    public clickEvent = new Signal<[e: MouseEvent]>();
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public interactEl: HTMLButtonElement;
@@ -150,7 +150,9 @@ export class CtxmButtonPrivate {
             hoverX = e.clientX;
         });
 
-        this.interactEl.addEventListener("click", (e) => {
+        this.interactEl.addEventListener("mousedown", (e) => {
+            if(e.button !== 0)
+                return;
             if(this.radioButtonEl !== undefined) {
                 this.setRadioButtonValue(true);
             }
@@ -198,6 +200,8 @@ export class CtxmButtonPrivate {
         }
         if(this.titleEl) {
             this.targetWidth += this.titleEl.offsetWidth + TEXT_PADDING * 2;
+            if(this.prefixIconEl || this.radioButtonEl || this.checkboxEl)
+                this.targetWidth += 4;
         }
         if(this.keybindEl) {
             let s = this.keybindEl.style.width;
@@ -356,7 +360,11 @@ export class CtxmButtonPrivate {
         if(this.radioButtonEl === undefined) {
             this.radioButtonEl = document.createElement("div");
             this.radioButtonEl.classList.add("contextmenu-radiobutton");
-            this.radioButtonEl.innerHTML = "<div class='contextmenu-radiobuttoncontent'></div>";
+            this.radioButtonEl.innerHTML = `
+                <div class='contextmenu-radiobuttoncontent'>
+                    <div class='contextmenu-radiobuttoncontentinner'></div>
+                </div>
+            `;
             this.containerEl.appendChild(this.radioButtonEl);
             group.buttons.push(this.public);
             this.radioGroup = group;
@@ -394,7 +402,11 @@ export class CtxmButtonPrivate {
         if(this.checkboxEl === undefined) {
             this.checkboxEl = document.createElement("div");
             this.checkboxEl.classList.add("contextmenu-checkbox");
-            this.checkboxEl.innerHTML = "<div class='contextmenu-checkboxcontent'></div>";
+            this.checkboxEl.innerHTML = `
+                <div class='contextmenu-checkboxcontent'>
+                    <div class='contextmenu-checkboxcontentinner'></div>
+                </div>
+            `;
             this.containerEl.appendChild(this.checkboxEl);
             this.setCheckboxValue(value ?? false);
         }

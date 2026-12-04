@@ -3,7 +3,7 @@ import { CtxmDivider } from "./CtxmDivider";
 import { ContextMenuPrivate } from "../Private/ContextMenuPrivate";
 import { EventOwner, Signal, SignalConnectionSettings } from "../../../Utility";
 
-export * from "./_css";
+export * from "./CtxmCss";
 
 export type ContextMenuChild = CtxmDivider | CtxmButton;
 
@@ -199,8 +199,8 @@ export class ContextMenu {
         title: string,
         margin?: boolean,
         childMenuCreator?: ((k: ContextMenu) => void) | null,
-        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
     ) {
         const btn = new CtxmButton(this);
         btn.setPrefixMargin(margin ?? false);
@@ -216,8 +216,8 @@ export class ContextMenu {
         iconScale: number,
         keybind?: string | null,
         childMenuCreator?: ((k: ContextMenu) => void) | null,
-        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
     ) {
         const btn = new CtxmButton(this);
         btn.setTitle(title);
@@ -232,8 +232,8 @@ export class ContextMenu {
         title: string,
         group: CtxmRadioGroup,
         value: boolean,
-        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
     ) {
         const btn = new CtxmButton(this);
         btn.addRadioButton(group, value);
@@ -253,8 +253,8 @@ export class ContextMenu {
     public checkbox(
         title: string,
         value: boolean,
-        onclick?: ((btn: CtxmButton, e: PointerEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: PointerEvent]> | EventOwner | null)[]
+        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
+        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
     ) {
         const btn = new CtxmButton(this);
         btn.addCheckbox(value);

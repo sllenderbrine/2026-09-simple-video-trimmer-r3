@@ -1,5 +1,5 @@
 import { EventOwner, HtmlListener, MathUtility, TimeoutEvent, Vec2 } from "../../../Utility";
-import { ContextMenu, ContextMenuChild } from "../Public/ContextMenu";
+import { ContextMenu, ContextMenuChild, CtxmCss } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { CtxmDivider } from "../Public/CtxmDivider";
 import { CtxmButtonPrivate } from "./CtxmButtonPrivate";
@@ -209,7 +209,7 @@ export class ContextMenuPrivate {
                 if(childKeybindWidth > maxKeybindWidth)
                     maxKeybindWidth = childKeybindWidth;
                 priv.setTop(currentTop);
-                currentTop += 24;
+                currentTop += CtxmCss.buttonHeight;
             } else if(child.constructor === CtxmDivider) {
                 priv.setTop(currentTop + 5);
                 currentTop += 10 + 1;
@@ -451,7 +451,7 @@ export class ContextMenuPrivate {
     }
 
     public animateOpen() {
-        const dur = 200;
+        const dur = CtxmCss.openAnimationTime;
         let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
         let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
         const pivotRight = this.getIsPivotRight();
@@ -478,7 +478,7 @@ export class ContextMenuPrivate {
     }
 
     public animateClose() {
-        const dur = 200;
+        const dur = CtxmCss.closeAnimationTime;
         let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
         let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
         const pivotRight = this.getIsPivotRight();
@@ -510,7 +510,7 @@ export class ContextMenuPrivate {
     }
 
     public remove() {
-        const dur = 200;
+        const dur = CtxmCss.closeAnimationTime;
         this.eventOwner.cancelEventConnections();
         if(ContextMenuPrivate.menu === this)
             ContextMenuPrivate.menu = null;
