@@ -424,6 +424,9 @@ export class ContextMenuPrivate {
                 this.position.y = this.parentMenu!.topLeft.y + this.parentButton.top - this.parentMenu!.public.scrollTop;
                 this.updateScreenPositionYPass();
             }
+        } else if(this.parentButton !== null && this.pivotFlipY) {
+            this.position.y += 24;
+            this.updateScreenPositionYPass();
         }
     }
 
