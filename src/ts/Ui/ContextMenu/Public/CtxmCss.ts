@@ -4,7 +4,8 @@ export namespace CtxmCss {
     export let buttonHeight = 24;
     export let iconPaddingXTotal = 4;
     export let menuBorderRadius = 4;
-    export let toggleButtonSize = 14;
+    export let toggleButtonSize = 12;
+    export let toggleButtonAnimationTime = 0.2;
     export let toggleButtonInnerMarginTotal = 4;
     export let headerPaddingX = 8;
     export let headerX = 24;
@@ -285,23 +286,25 @@ export namespace CtxmCss {
             translate: -50% -50%;
             left: 50%;
             top: 50%;
+            box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.5);
             background-color: var(--bw2);
             box-sizing: border-box;
-            transition: border 0.1s ease, background-color 0.1s ease, outline 0.1s ease;
+            transition: background-color ${toggleButtonAnimationTime}s ease;
         }
 
         .contextmenu-radiobuttoncontentinner {
             position: absolute;
-            width: ${toggleButtonSize - toggleButtonInnerMarginTotal}px;
-            height: ${toggleButtonSize - toggleButtonInnerMarginTotal}px;
+            width: ${toggleButtonSize - toggleButtonInnerMarginTotal - 2}px;
+            height: ${toggleButtonSize - toggleButtonInnerMarginTotal - 2}px;
             translate: -50% -50%;
             left: 50%;
             top: 50%;
             border-radius: 50%;
             box-sizing: border-box;
             background-color: var(--bw1);
-            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal) / 2}px solid var(--bw1);
-            transition: border 0.1s ease, background-color 0.1s ease;
+            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--bw1);
+            outline: 2px solid var(--bw1);
+            transition: border ${toggleButtonAnimationTime / 2}s ease, background-color ${toggleButtonAnimationTime}s ease;
         }
 
         .contextmenu-radiobutton[data-value="true"] {
@@ -310,7 +313,7 @@ export namespace CtxmCss {
             }
             .contextmenu-radiobuttoncontentinner {
                 background-color: transparent;
-                border: 2px solid var(--bw1);
+                border: 0px solid var(--bw1);
             }
         }
 
@@ -324,29 +327,31 @@ export namespace CtxmCss {
 
         .contextmenu-checkboxcontent {
             position: absolute;
-            border-radius: 2px;
+            border-radius: 4px;
             translate: -50% -50%;
             width: ${toggleButtonSize}px;
             height: ${toggleButtonSize}px;
             left: 50%;
             top: 50%;
+            box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.5);
             background-color: var(--bw2);
             box-sizing: border-box;
-            transition: background-color 0.1s ease;
+            transition: background-color ${toggleButtonAnimationTime}s ease;
         }
 
         .contextmenu-checkboxcontentinner {
             position: absolute;
-            width: ${toggleButtonSize - toggleButtonInnerMarginTotal}px;
-            height: ${toggleButtonSize - toggleButtonInnerMarginTotal}px;
+            width: ${toggleButtonSize - toggleButtonInnerMarginTotal - 2}px;
+            height: ${toggleButtonSize - toggleButtonInnerMarginTotal - 2}px;
             translate: -50% -50%;
             left: 50%;
             top: 50%;
             border-radius: 1px;
             box-sizing: border-box;
             background-color: var(--bw1);
-            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal) / 2}px solid var(--bw1);
-            transition: border 0.1s ease, background-color 0.1s ease;
+            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--bw1);
+            outline: 2px solid var(--bw1);
+            transition: border ${toggleButtonAnimationTime / 2}s ease, background-color ${toggleButtonAnimationTime}s ease;
         }
 
         .contextmenu-checkbox[data-value="true"] {
@@ -355,7 +360,7 @@ export namespace CtxmCss {
             }
             .contextmenu-checkboxcontentinner {
                 background-color: transparent;
-                border: 2px solid var(--bw1);
+                border: 0px solid var(--bw1);
             }
         }
 

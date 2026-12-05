@@ -472,8 +472,8 @@ export class ContextMenuPrivate {
             { height: "100cqh" },
         ], { duration: dur, easing: "ease" });
         this.interactScrollEl.animate([
-            { opacity: "0" },
-            { opacity: "0" },
+            { opacity: "0", pointerEvents: "none" },
+            { opacity: "0", pointerEvents: "none" },
         ], { duration: dur, easing: "ease" });
     }
 

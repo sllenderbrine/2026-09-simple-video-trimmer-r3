@@ -2,8 +2,10 @@ import { CtxmButton } from "./CtxmButton";
 import { CtxmDivider } from "./CtxmDivider";
 import { ContextMenuPrivate } from "../Private/ContextMenuPrivate";
 import { EventOwner, Signal, SignalConnectionSettings } from "../../../Utility";
-
 export * from "./CtxmCss";
+
+// TODO
+// - when there isnt enough room to flip across the pivot, flip at the halfway point rather than when there is fully enough room to flip.
 
 export type ContextMenuChild = CtxmDivider | CtxmButton;
 

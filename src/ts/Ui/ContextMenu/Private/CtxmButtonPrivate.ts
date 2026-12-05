@@ -177,7 +177,7 @@ export class CtxmButtonPrivate {
             if(this.childMenu !== null) {
                 this.childMenu.updateUnhoverHide();
             }
-        })
+        });
     }
 
     public static get(obj: CtxmButton) {
@@ -201,7 +201,7 @@ export class CtxmButtonPrivate {
         if(this.titleEl) {
             this.targetWidth += this.titleEl.offsetWidth + TEXT_PADDING * 2;
             if(this.prefixIconEl || this.radioButtonEl || this.checkboxEl)
-                this.targetWidth += 4;
+                this.targetWidth += 8;
         }
         if(this.keybindEl) {
             let s = this.keybindEl.style.width;
