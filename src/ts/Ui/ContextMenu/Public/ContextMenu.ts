@@ -6,6 +6,7 @@ export * from "./CtxmCss";
 
 // TODO
 // - when there isnt enough room to flip across the pivot, flip at the halfway point rather than when there is fully enough room to flip.
+// - pivots are just broken i think
 
 export type ContextMenuChild = CtxmDivider | CtxmButton;
 
@@ -168,6 +169,14 @@ export class ContextMenu {
         this._private.animateOpen();
     }
 
+    public getIsPivotRight() {
+        return this._private.getIsPivotRight();
+    }
+
+    public getIsPivotBottom() {
+        return this._private.getIsPivotBottom();
+    }
+
     public static new(callback?: (k: ContextMenu) => void, parent?: CtxmButton) {
         const k = new ContextMenu(parent);
         k.setLayoutPause(true);
@@ -200,6 +209,7 @@ export class ContextMenu {
     public textbutton(
         title: string,
         margin?: boolean,
+        keybind?: string | null,
         childMenuCreator?: ((k: ContextMenu) => void) | null,
         onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
         ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
@@ -207,6 +217,7 @@ export class ContextMenu {
         const btn = new CtxmButton(this);
         btn.setPrefixMargin(margin ?? false);
         btn.setTitle(title);
+        btn.setKeybind(keybind === undefined ? null : keybind);
         if(childMenuCreator)
             btn.setChildCreator(childMenuCreator);
         if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);

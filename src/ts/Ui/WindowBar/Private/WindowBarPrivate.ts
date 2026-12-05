@@ -1,4 +1,5 @@
 import { EventOwner, HtmlListener } from "../../../Utility";
+import { ContextMenu } from "../../ContextMenu";
 import { WbarButton } from "../Public/WbarButton";
 import { WbarIcon } from "../Public/WbarIcon";
 import { WbarCss, WindowBar } from "../Public/WindowBar";
@@ -28,7 +29,16 @@ export class WindowBarPrivate {
         this.exitbutton();
         this.button("maximize", 0.6);
         this.button("dash", 0.55);
-        this.smallbutton("dots", 0.9);
+        let btn = this.smallbutton("dots", 0.9, (e) => {
+            ContextMenu.new(k => {
+                const rect = WbarButtonPrivate.get(btn)!.containerEl.getBoundingClientRect();
+                k.setPivot(1, 0);
+                k.setPivotOffset(0, 0);
+                k.setPosition(rect.left + rect.width, rect.top + rect.height);
+                k.textbutton("Fullscreen", false, "F11");
+                k.textbutton("Minimize to System Tray");
+            });
+        });
         
         this.updateLayout();
     }
@@ -49,26 +59,27 @@ export class WindowBarPrivate {
         left += WbarCss.tabsPanelMargin;
     }
 
-    public button(iconName: string, iconScale: number) {
+    public button(iconName: string, iconScale: number, onclick?: (e: MouseEvent) => void) {
         const btn = new WbarButton(this.public);
         const icon = new WbarIcon(iconName, iconScale);
         const priv = WbarButtonPrivate.get(btn)!;
         const iconPriv = WbarIconPrivate.get(icon)!;
         priv.containerEl.appendChild(iconPriv.containerEl);
+        if(onclick !== undefined)
+            priv.clickEvent.connect(onclick, null);
         return btn;
     }
 
     public exitbutton() {
-        const btn = new WbarButton(this.public);
-        const icon = new WbarIcon("cross", 0.7);
+        const btn = this.button("cross", 0.7, () => {
+
+        });
         const priv = WbarButtonPrivate.get(btn)!;
         priv.containerEl.classList.add("windowbar-exitbutton");
-        const iconPriv = WbarIconPrivate.get(icon)!;
-        priv.containerEl.appendChild(iconPriv.containerEl);
         return btn;
     }
 
-    public smallbutton(iconName: string, iconScale: number) {
+    public smallbutton(iconName: string, iconScale: number, onclick?: (e: MouseEvent) => void) {
         const btn = new WbarButton(this.public);
         const icon = new WbarIcon(iconName, iconScale);
         const priv = WbarButtonPrivate.get(btn)!;
@@ -76,6 +87,8 @@ export class WindowBarPrivate {
         priv.containerEl.classList.add("windowbar-smallbutton");
         priv.containerEl.appendChild(iconPriv.containerEl);
         priv.width = WbarCss.smallButtonWidth;
+        if(onclick !== undefined)
+            priv.clickEvent.connect(onclick, null);
         return btn;
     }
 }

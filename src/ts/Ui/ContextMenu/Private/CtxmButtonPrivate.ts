@@ -430,7 +430,6 @@ export class CtxmButtonPrivate {
             this.containerEl.appendChild(this.expandIconEl);
             let icon = this.expandIconEl;
             fetch("./src/icons/triangle-fill.svg").then(res => res.text()).then(text => {
-                console.log(text);
                 icon.innerHTML = text;
                 const svg = icon.querySelector("svg");
                 if(svg !== null) {

@@ -20,7 +20,7 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
         k.tdivider("Buttons", true);
         k.svgbutton("Switch Theme", "save-as", 1.1, "Ctrl + S", null, () => {
             AppTheme.setTheme(AppTheme.getTheme() === "dark" ? "light" : "dark", 0.5);
-        });
+        }, null);
         k.svgbutton("Back", "undo", 0.9, "Ctrl + Z");
         k.svgbutton("Cancel", "cross", 0.85);
         k.tdivider(null, true);
@@ -37,15 +37,15 @@ new HtmlListener(document.documentElement, "contextmenu", e => {
         k.tdivider("Submenu", true);
         const more2 = (k2: ContextMenu) => {
             k2.textbutton("Hello, World!");
-            k2.textbutton("More...", false, more2);
+            k2.textbutton("More...", false, null, more2);
         }
-        k.textbutton("More...", true, k2 => {
+        k.textbutton("More...", true, null, k2 => {
             const g1 = k2.radiogroup();
             k2.radiobutton("Value A", g1, true);
             k2.radiobutton("Value B", g1, true);
             k2.radiobutton("Value C", g1, false);
             k2.radiobutton("Value D", g1, false);
-            k2.textbutton("More...", false, more2);
+            k2.textbutton("More...", false, null, more2);
         });
     });
 }, null);
