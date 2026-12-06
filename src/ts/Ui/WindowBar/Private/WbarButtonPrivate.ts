@@ -1,6 +1,8 @@
 import { HtmlListener, Signal } from "../../../Utility";
 import { WbarButton } from "../Public/WbarButton";
+import { WbarButtonIcon } from "../Public/WbarButtonIcon";
 import { WbarCss, WindowBar } from "../Public/WindowBar";
+import { WbarButtonIconPrivate } from "./WbarButtonIconPrivate";
 import { WindowBarPrivate } from "./WindowBarPrivate";
 
 const privateMap = new WeakMap<WbarButton, WbarButtonPrivate>();
@@ -8,6 +10,8 @@ const privateMap = new WeakMap<WbarButton, WbarButtonPrivate>();
 export class WbarButtonPrivate {
     public public: WbarButton;
     public parent: WindowBar;
+    public iconIndex = 0;
+    public icons: WbarButtonIcon[] = [];
     public clickEvent = new Signal<[e: MouseEvent]>();
     public containerEl: HTMLDivElement;
     public width = WbarCss.buttonWidth;
@@ -25,6 +29,8 @@ export class WbarButtonPrivate {
         parentPrivate.updateLayout();
 
         new HtmlListener(this.containerEl, "mousedown", e => {
+            if(e.button !== 0)
+                return;
             this.clickEvent.fire(e);
         }, null);
     }
@@ -35,5 +41,20 @@ export class WbarButtonPrivate {
 
     public setRight(v: number) {
         this.containerEl.style.right = v + "px";
+    }
+
+    public icon(name: string, scale: number, callback?: (k: WbarButtonIcon) => void) {
+        const icon = new WbarButtonIcon(this.public);
+        icon.setSource("./src/icons/" + name + ".svg");
+        icon.setScale(scale);
+        callback?.(icon);
+        return icon;
+    }
+
+    public setActiveIcon(index: number) {
+        this.iconIndex = index;
+        this.icons.forEach((v, i) => {
+            WbarButtonIconPrivate.get(v)!.containerEl.style.display = index === i ? "block" : "none";
+        });
     }
 }

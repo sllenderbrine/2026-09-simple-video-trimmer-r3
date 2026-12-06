@@ -1,10 +1,9 @@
 import { EventOwner, HtmlListener } from "../../../Utility";
 import { ContextMenu } from "../../ContextMenu";
 import { WbarButton } from "../Public/WbarButton";
-import { WbarIcon } from "../Public/WbarIcon";
+import { WbarButtonIcon } from "../Public/WbarButtonIcon";
 import { WbarCss, WindowBar } from "../Public/WindowBar";
 import { WbarButtonPrivate } from "./WbarButtonPrivate";
-import { WbarIconPrivate } from "./WbarIconPrivate";
 
 const privateMap = new WeakMap<WindowBar, WindowBarPrivate>();
 
@@ -27,17 +26,33 @@ export class WindowBarPrivate {
         }, this.eventOwner);
 
         this.exitbutton();
-        this.button("maximize", 0.6);
-        this.button("dash", 0.55);
-        let btn = this.smallbutton("dots", 0.9, (e) => {
-            ContextMenu.new(k => {
-                const rect = WbarButtonPrivate.get(btn)!.containerEl.getBoundingClientRect();
-                k.setPivot(1, 0);
-                k.setPivotOffset(0, 0);
-                k.setPosition(rect.left + rect.width, rect.top + rect.height);
-                k.textbutton("Fullscreen", false, "F11");
-                k.textbutton("Minimize to System Tray");
-            });
+        this.button(k => k.icon("maximize", 0.6, k2 => k2.setStrokeWidth(1.2)));
+        this.button(k => k.icon("dash", 0.7, k2 => k2.setStrokeWidth(1)));
+
+        let btn = this.smallbutton(k => {
+            k.icon("dots", 0.9);
+            k.clickEvent.connect(() => {
+                console.log(ContextMenu.menu);
+                if(ContextMenu.menu?.hasTag("windowbar-more")) {
+                    ContextMenu.menu.remove();
+                    return;
+                }
+                const priv = WbarButtonPrivate.get(btn)!;
+                priv.containerEl.classList.add("windowbar-smallbutton-open");
+                const menu = ContextMenu.new(k2 => {
+                    const rect = priv.containerEl.getBoundingClientRect();
+                    k2.setPivotSpan(1, 0);
+                    k2.setPivotOffset(0, 0);
+                    k2.addTag("windowbar-more");
+                    k2.setPosition(rect.left + rect.width, rect.top + rect.height + 4);
+                    k2.textbutton("Fullscreen", k3 => k3.setKeybind("F11"));
+                    k2.textbutton("Hide Panel");
+                    k2.textbutton("Minimize to System Tray");
+                });
+                menu.removeEvent.once(() => {
+                    priv.containerEl.classList.remove("windowbar-smallbutton-open");
+                }, null);
+            }, null);
         });
         
         this.updateLayout();
@@ -59,36 +74,27 @@ export class WindowBarPrivate {
         left += WbarCss.tabsPanelMargin;
     }
 
-    public button(iconName: string, iconScale: number, onclick?: (e: MouseEvent) => void) {
+    public button(callback?: (k: WbarButton) => void) {
         const btn = new WbarButton(this.public);
-        const icon = new WbarIcon(iconName, iconScale);
-        const priv = WbarButtonPrivate.get(btn)!;
-        const iconPriv = WbarIconPrivate.get(icon)!;
-        priv.containerEl.appendChild(iconPriv.containerEl);
-        if(onclick !== undefined)
-            priv.clickEvent.connect(onclick, null);
+        callback?.(btn);
         return btn;
     }
 
-    public exitbutton() {
-        const btn = this.button("cross", 0.7, () => {
-
-        });
+    public exitbutton(callback?: (k: WbarButton) => void) {
+        const btn = this.button();
         const priv = WbarButtonPrivate.get(btn)!;
         priv.containerEl.classList.add("windowbar-exitbutton");
+        btn.icon("cross", 0.75, k => k.setStrokeWidth(1));
+        callback?.(btn);
         return btn;
     }
 
-    public smallbutton(iconName: string, iconScale: number, onclick?: (e: MouseEvent) => void) {
-        const btn = new WbarButton(this.public);
-        const icon = new WbarIcon(iconName, iconScale);
+    public smallbutton(callback?: (k: WbarButton) => void) {
+        const btn = this.button();
         const priv = WbarButtonPrivate.get(btn)!;
-        const iconPriv = WbarIconPrivate.get(icon)!;
         priv.containerEl.classList.add("windowbar-smallbutton");
-        priv.containerEl.appendChild(iconPriv.containerEl);
         priv.width = WbarCss.smallButtonWidth;
-        if(onclick !== undefined)
-            priv.clickEvent.connect(onclick, null);
+        callback?.(btn);
         return btn;
     }
 }

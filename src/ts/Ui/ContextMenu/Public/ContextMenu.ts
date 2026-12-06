@@ -1,12 +1,8 @@
 import { CtxmButton } from "./CtxmButton";
 import { CtxmDivider } from "./CtxmDivider";
 import { ContextMenuPrivate } from "../Private/ContextMenuPrivate";
-import { EventOwner, Signal, SignalConnectionSettings } from "../../../Utility";
+import { Signal } from "../../../Utility";
 export * from "./CtxmCss";
-
-// TODO
-// - when there isnt enough room to flip across the pivot, flip at the halfway point rather than when there is fully enough room to flip.
-// - pivots are just broken i think
 
 export type ContextMenuChild = CtxmDivider | CtxmButton;
 
@@ -46,19 +42,19 @@ export class ContextMenu {
         this._private.updateScreenPosition();
     }
 
-    public get pivotX(): number {
-        return this._private.pivot.x;
+    public get pivotSpanX(): number {
+        return this._private.pivotSpan.x;
     }
-    public set pivotX(v: number) {
-        this._private.pivot.x = v;
+    public set pivotSpanX(v: number) {
+        this._private.pivotSpan.x = v;
         this._private.updateScreenPosition();
     }
 
-    public get pivotY(): number {
-        return this._private.pivot.y;
+    public get pivotSpanY(): number {
+        return this._private.pivotSpan.y;
     }
-    public set pivotY(v: number) {
-        this._private.pivot.y = v;
+    public set pivotSpanY(v: number) {
+        this._private.pivotSpan.y = v;
         this._private.updateScreenPosition();
     }
 
@@ -108,14 +104,14 @@ export class ContextMenu {
 
     /** True if the on screen position was flipped around the pivot on the\
      * x position to avoid going off screen. */
-    public get pivotFlipX(): boolean {
-        return this._private.pivotFlipX;
+    public get pivotFlippedX(): boolean {
+        return this._private.pivotFlippedX;
     }
 
     /** True if the on screen position was flipped around the pivot on the\
      * y position to avoid going off screen. */
-    public get pivotFlipY(): boolean {
-        return this._private.pivotFlipY;
+    public get pivotFlippedY(): boolean {
+        return this._private.pivotFlippedY;
     }
 
     /** The content width of the menu can't go below this value */
@@ -157,6 +153,10 @@ export class ContextMenu {
         this._private.updateLayout();
     }
 
+    public get removeEvent() {
+        return this._private.removeEvent;
+    }
+
     public get hasScrollbar() {
         return this._private.hasScrollbar;
     }
@@ -169,12 +169,32 @@ export class ContextMenu {
         this._private.animateOpen();
     }
 
-    public getIsPivotRight() {
-        return this._private.getIsPivotRight();
+    public getIsFinalPivotRight() {
+        return this._private.getIsFinalPivotRight();
     }
 
-    public getIsPivotBottom() {
-        return this._private.getIsPivotBottom();
+    public getIsFinalPivotBottom() {
+        return this._private.getIsFinalPivotBottom();
+    }
+
+    public addTag(...tags: string[]) {
+        this._private.addTag(...tags);
+    }
+
+    public removeTag(tag: string) {
+        this._private.removeTag(tag);
+    }
+
+    public hasTag(tag: string) {
+        return this._private.hasTag(tag);
+    }
+
+    public static get menu() {
+        return ContextMenuPrivate.currentlyOpenMenu ?? ContextMenuPrivate.recentlyRemovedMenu;
+    }
+
+    public get removed() {
+        return this._private.removedTime !== null;
     }
 
     public static new(callback?: (k: ContextMenu) => void, parent?: CtxmButton) {
@@ -208,50 +228,38 @@ export class ContextMenu {
 
     public textbutton(
         title: string,
-        margin?: boolean,
-        keybind?: string | null,
-        childMenuCreator?: ((k: ContextMenu) => void) | null,
-        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
+        callback?: (k: CtxmButton) => void
     ) {
         const btn = new CtxmButton(this);
-        btn.setPrefixMargin(margin ?? false);
         btn.setTitle(title);
-        btn.setKeybind(keybind === undefined ? null : keybind);
-        if(childMenuCreator)
-            btn.setChildCreator(childMenuCreator);
-        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+        callback?.(btn);
+        return btn;
     }
 
     public svgbutton(
         title: string,
         iconSrc: string,
         iconScale: number,
-        keybind?: string | null,
-        childMenuCreator?: ((k: ContextMenu) => void) | null,
-        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
+        callback?: (k: CtxmButton) => void
     ) {
-        const btn = new CtxmButton(this);
-        btn.setTitle(title);
-        btn.setKeybind(keybind === undefined ? null : keybind);
-        btn.setSvgIcon(iconSrc, iconScale);
-        if(childMenuCreator)
-            btn.setChildCreator(childMenuCreator);
-        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+        const btn = this.textbutton(title, k => {
+            k.setSvgIcon(iconSrc, iconScale);
+        });
+        callback?.(btn);
+        return btn;
     }
 
     public radiobutton(
         title: string,
         group: CtxmRadioGroup,
         value: boolean,
-        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
+        callback?: (k: CtxmButton) => void
     ) {
-        const btn = new CtxmButton(this);
-        btn.addRadioButton(group, value);
-        btn.setTitle(title);
-        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+        const btn = this.textbutton(title, k => {
+            k.addRadioButton(group, value);
+        });
+        callback?.(btn);
+        return btn;
     }
 
     public radiogroup() {
@@ -266,13 +274,13 @@ export class ContextMenu {
     public checkbox(
         title: string,
         value: boolean,
-        onclick?: ((btn: CtxmButton, e: MouseEvent) => void) | null,
-        ...onclickArgs: (SignalConnectionSettings<[e: MouseEvent]> | EventOwner | null)[]
+        callback?: (k: CtxmButton) => void
     ) {
-        const btn = new CtxmButton(this);
-        btn.addCheckbox(value);
-        btn.setTitle(title);
-        if(onclick) btn.clickEvent.connect(e => onclick(btn, e), ...onclickArgs);
+        const btn = this.textbutton(title, k => {
+            k.addCheckbox(value);
+        });
+        callback?.(btn);
+        return btn;
     }
 
     public setHeader(text?: string | null) {
@@ -285,9 +293,9 @@ export class ContextMenu {
         this._private.updateLayout();
     }
     
-    public setPivot(x: number, y: number) {
-        this._private.pivot.x = x;
-        this._private.pivot.y = y;
+    public setPivotSpan(x: number, y: number) {
+        this._private.pivotSpan.x = x;
+        this._private.pivotSpan.y = y;
         this._private.updateLayout();
     }
     

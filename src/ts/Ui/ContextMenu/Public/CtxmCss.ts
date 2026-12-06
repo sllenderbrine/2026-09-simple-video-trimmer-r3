@@ -12,6 +12,7 @@ export namespace CtxmCss {
     export let headerHeight = 16;
     export let openAnimationTime = 100;
     export let closeAnimationTime = 200;
+    export let windowBoundsPadding = 6;
 
     export let source = `
         :root[data-theme="dark"] {

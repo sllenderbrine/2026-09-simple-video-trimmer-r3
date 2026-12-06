@@ -1,4 +1,4 @@
-import { EventOwner, HtmlListener, MathUtility, TimeoutEvent, Vec2 } from "../../../Utility";
+import { EventOwner, HtmlListener, MathUtility, Signal, TimeoutEvent, Vec2 } from "../../../Utility";
 import { ContextMenu, ContextMenuChild, CtxmCss } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { CtxmDivider } from "../Public/CtxmDivider";
@@ -19,30 +19,35 @@ export function getCtxmChildPrivate(child: ContextMenuChild) {
 }
 
 export class ContextMenuPrivate {
-    public static menu: ContextMenuPrivate | null = null;
+    public static currentlyOpenMenu: ContextMenuPrivate | null = null;
+    public static recentlyRemovedMenu: ContextMenuPrivate | null = null;
     public public: ContextMenu;
     public children: ContextMenuChild[] = [];
+    public tags = new Set<string>();
     public childMenu: ContextMenuPrivate | null = null;
     public parentMenu: ContextMenuPrivate | null = null;
     public parentButton: CtxmButtonPrivate | null = null;
-    public unhoverHideEvent: TimeoutEvent | null = null;
     public size = Vec2.zero();
     public targetSize = Vec2.zero();
     public position = Vec2.zero();
     public topLeft = Vec2.zero();
     public minSize = Vec2.zero();
     public maxSize = Vec2.new(300);
-    public pivot = Vec2.zero();
+    public pivotSpan = Vec2.zero();
     public pivotOffset = Vec2.zero();
-    public pivotFlipX = false;
-    public pivotFlipY = false;
+    public removedTime: number | null = null;
+    public openedTime: number = performance.now();
+    public headerPosition: "bottom" | "top" = "bottom";
+    public pivotFlippedX = false;
+    public pivotFlippedY = false;
     public hovering = false;
     public hoveringDescending = false;
     public hasScrollbar = false;
     public scrollbarHidden = false;
     public scrollbarScrub = false;
     public pauseLayoutUpdates = false;
-    public headerPosition: "bottom" | "top" = "bottom";
+    public removeEvent = new Signal<[]>();
+    public unhoverHideEvent: TimeoutEvent | null = null;
     public eventOwner = new EventOwner();
     public scrollbarEvents = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -65,9 +70,9 @@ export class ContextMenuPrivate {
         this.public = obj;
 
         if(parent === undefined) {
-            if(ContextMenuPrivate.menu !== null)
-                ContextMenuPrivate.menu.remove();
-            ContextMenuPrivate.menu = this;
+            if(ContextMenuPrivate.currentlyOpenMenu !== null)
+                ContextMenuPrivate.currentlyOpenMenu.remove();
+            ContextMenuPrivate.currentlyOpenMenu = this;
         } else {
             const parentPrivate = CtxmButtonPrivate.get(parent)!;
             this.parentButton = parentPrivate;
@@ -144,9 +149,8 @@ export class ContextMenuPrivate {
             this.updateLayout();
         }, this.eventOwner);
 
-        let openTime = performance.now();
         new HtmlListener(window, "mousedown", e => {
-            if(performance.now() - openTime < 200)
+            if(performance.now() - this.openedTime < 15)
                 return;
             if(!this.isInRectDescending(e.clientX, e.clientY)) {
                 this.remove();
@@ -160,12 +164,12 @@ export class ContextMenuPrivate {
         return privateMap.get(obj);
     }
 
-    public getUnseenHeight() {
+    public getHiddenScrollableHeight() {
         return this.targetSize.y - this.size.y;
     }
 
     public getScrollbarHeight() {
-        const t = this.getUnseenHeight();
+        const t = this.getHiddenScrollableHeight();
         let h = this.size.y - 12;
         h -= 0.5 * Math.min(t, 200);
         h -= 0.05 * Math.max(t - 200, 0);
@@ -178,7 +182,7 @@ export class ContextMenuPrivate {
             return;
         this.contentScrollEl.scrollTop = this.interactScrollEl.scrollTop;
         if(this.scrollbarInteractEl !== undefined) {
-            const t = this.getUnseenHeight();
+            const t = this.getHiddenScrollableHeight();
             const sh = this.getScrollbarHeight();
             this.scrollbarEl!.style.height = sh + "px";
             this.scrollbarInteractEl!.style.height = sh + "px";
@@ -191,9 +195,7 @@ export class ContextMenuPrivate {
     public updateLayout() {
         if(this.pauseLayoutUpdates)
             return;
-        let maxKeybindWidth = 0;
         let maxChildWidth = 0;
-        let keybindWidthOfMaxWidthChild = 0;
         let currentTop = HEIGHT_PADDING;
         for(const child of this.children) {
             const priv = getCtxmChildPrivate(child)!;
@@ -201,13 +203,9 @@ export class ContextMenuPrivate {
                 const priv2 = priv as CtxmButtonPrivate;
                 priv2.updateTargetWidth();
                 let childWidth = priv2.targetWidth;
-                let childKeybindWidth = priv2.keybindWidth;
                 if(childWidth > maxChildWidth) {
                     maxChildWidth = childWidth;
-                    keybindWidthOfMaxWidthChild = childKeybindWidth;
                 }
-                if(childKeybindWidth > maxKeybindWidth)
-                    maxKeybindWidth = childKeybindWidth;
                 priv.setTop(currentTop);
                 currentTop += CtxmCss.buttonHeight;
             } else if(child.constructor === CtxmDivider) {
@@ -221,7 +219,7 @@ export class ContextMenuPrivate {
         
         let menuTargetHeight = currentTop + HEIGHT_PADDING + 1;
         this.hasScrollbar = (menuTargetHeight > this.maxSize.y) || (menuTargetHeight > windowHeightLimit);
-        let menuTargetWidth = maxChildWidth - keybindWidthOfMaxWidthChild + maxKeybindWidth;
+        let menuTargetWidth = maxChildWidth;
         if(this.hasScrollbar)
             menuTargetWidth += 6;
         this.targetSize.fromComponents(menuTargetWidth, menuTargetHeight);
@@ -321,88 +319,107 @@ export class ContextMenuPrivate {
         this.updateScreenPosition();
     }
 
+    public getTargetPivotX() {
+        return this.pivotSpan.x + this.pivotOffset.x / this.size.x;
+    }
+
+    public getTargetPivotY() {
+        return this.pivotSpan.y + this.pivotOffset.y / this.size.y;
+    }
+
+    public getIsFinalPivotRight() {
+        return (this.getTargetPivotX() > 0.5) !== this.pivotFlippedX;
+    }
+
+    public getIsFinalPivotBottom() {
+        return (this.getTargetPivotY() > 0.5) !== this.pivotFlippedY;
+    }
+
     public updateScreenPositionXPass() {
         if(this.pauseLayoutUpdates)
             return;
-        const pivotXm = (this.pivot.x + this.pivotOffset.x / this.size.x) - 0.5;
-        if(pivotXm <= 0) {
-            const largeHalfW = (Math.abs(pivotXm) + 0.5) * this.size.x;
-            // pivot is left of the menu's center
-            if(this.position.x - largeHalfW < 6) {
+        const pivotX = this.getTargetPivotX();
+        const wbp = CtxmCss.windowBoundsPadding;
+        const centerOverlap = Math.max(this.size.x * 2 - (window.innerWidth - wbp * 2), 0);
+        if(pivotX <= 0.5) {
+            const largeHalfW = (1 - pivotX) * this.size.x;
+            if(this.position.x - largeHalfW < wbp - centerOverlap / 2) {
                 // if flipped it will go offscreen, so dont flip
-                this.pivotFlipX = false;
-            } else if(this.position.x + largeHalfW > window.innerWidth - 6) {
+                this.pivotFlippedX = false;
+            } else if(this.position.x + largeHalfW > window.innerWidth - wbp) {
                 // offscreen right-edge, flip
-                this.pivotFlipX = true;
+                this.pivotFlippedX = true;
             } else {
-                this.pivotFlipX = false;
+                this.pivotFlippedX = false;
             }
         } else {
-            // pivot is right of the menu's center
-            const largeHalfW = (Math.abs(pivotXm) + 0.5) * this.size.x;
-            if(this.position.x - largeHalfW < 6) {
-                // offscreen left-edge, flip
-                this.pivotFlipX = true;
-            } else if(this.position.x + largeHalfW > window.innerWidth - 6) {
+            const largeHalfW = pivotX * this.size.x;
+            if(this.position.x + largeHalfW > window.innerWidth - wbp + centerOverlap / 2) {
                 // if flipped it will go offscreen, so dont flip
-                this.pivotFlipX = false;
+                this.pivotFlippedX = false;
+            } else if(this.position.x - largeHalfW < wbp) {
+                // offscreen left-edge, flip
+                this.pivotFlippedX = true;
             } else {
-                this.pivotFlipX = false;
+                this.pivotFlippedX = false;
             }
         }
-        if(this.pivotFlipX) {
-            this.topLeft.x = this.position.x + this.size.x * (this.pivot.x - 1) + this.pivotOffset.x;
+        if(this.pivotFlippedX) {
+            this.topLeft.x = this.position.x + this.size.x * (pivotX - 1);
         } else {
-            this.topLeft.x = this.position.x - this.size.x * this.pivot.x - this.pivotOffset.x;
+            this.topLeft.x = this.position.x - this.size.x * pivotX;
         }
-        this.topLeft.x = MathUtility.clamp(this.topLeft.x, 6, window.innerWidth - 6 - this.size.x);
+        this.topLeft.x = MathUtility.clamp(this.topLeft.x, wbp, window.innerWidth - wbp - this.size.x);
         this.containerEl.style.left = `calc(round(down, ${this.topLeft.x}px, 4px) + 2px)`;
     }
 
     public updateScreenPositionYPass() {
         if(this.pauseLayoutUpdates)
             return;
-        const pivotYm = (this.pivot.y + this.pivotOffset.y / this.size.y) - 0.5;
-        if(pivotYm <= 0) {
+        const pivotY = this.getTargetPivotY();
+        const wbp = CtxmCss.windowBoundsPadding;
+        const headerWbp = this.headerEl === undefined ? 0 : 16;
+        const centerOverlap = Math.max(this.size.y * 2 - (window.innerHeight - wbp * 2 - headerWbp * 2), 0);
+        if(pivotY <= 0.5) {
             // pivot is above menu's center
-            const largeHalfH = (Math.abs(pivotYm) + 0.5) * this.size.y;
+            const largeHalfH = (1 - pivotY) * this.size.y;
             // pivot is left of the menu's center
-            if(this.position.y - largeHalfH < 6 + (this.headerEl === undefined ? 0 : 16)) {
+            if(this.position.y - largeHalfH < wbp + headerWbp - centerOverlap / 2) {
                 // if flipped it will go offscreen, so dont flip
-                this.pivotFlipY = false;
-            } else if(this.position.y + largeHalfH > window.innerHeight - 6 - (this.headerEl === undefined ? 0 : 16)) {
+                this.pivotFlippedY = false;
+            } else if(this.position.y + largeHalfH > window.innerHeight - wbp - headerWbp) {
                 // offscreen bottom-edge, flip
-                this.pivotFlipY = true;
+                this.pivotFlippedY = true;
             } else {
-                this.pivotFlipY = false;
+                this.pivotFlippedY = false;
             }
         } else {
             // pivot is below menu's center
-            const largeHalfH = (Math.abs(pivotYm) + 0.5) * this.size.y;
-            if(this.position.y + largeHalfH > window.innerHeight - 6 - (this.headerEl === undefined ? 0 : 16)) {
+            const largeHalfH = pivotY * this.size.y;
+            if(this.position.y + largeHalfH > window.innerHeight - wbp - headerWbp + centerOverlap / 2) {
                 // if flipped it will go offscreen, so dont flip
-                this.pivotFlipY = false;
-            } else if(this.position.y - largeHalfH < 6 + (this.headerEl === undefined ? 0 : 16)) {
+                this.pivotFlippedY = false;
+            } else if(this.position.y - largeHalfH < wbp + headerWbp) {
                 // offscreen top-edge, flip
-                this.pivotFlipY = true;
+                this.pivotFlippedY = true;
             } else {
-                this.pivotFlipY = false;
+                this.pivotFlippedY = false;
             }
         }
-        this.headerPosition = this.getIsPivotBottom() ? "top" : "bottom"
+        this.headerPosition = this.getIsFinalPivotBottom() ? "top" : "bottom"
         this.containerEl.setAttribute("data-header-position", this.headerPosition);
-        if(this.pivotFlipY) {
-            this.topLeft.y = this.position.y + this.size.y * (this.pivot.y - 1) + this.pivotOffset.y;
+        if(this.pivotFlippedY) {
+            this.topLeft.y = this.position.y + this.size.y * (pivotY - 1);
         } else {
-            this.topLeft.y = this.position.y - this.size.y * this.pivot.y - this.pivotOffset.y;
+            this.topLeft.y = this.position.y - this.size.y * pivotY;
         }
         if(this.headerEl === undefined) {
-            this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6, window.innerHeight - 6 - this.size.y);
+            this.topLeft.y = MathUtility.clamp(this.topLeft.y, wbp, window.innerHeight - wbp - this.size.y);
         } else {
             if(this.headerPosition === "top") {
-                this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6 + 16, window.innerHeight - 6 - this.size.y);
+                this.topLeft.y = MathUtility.clamp(this.topLeft.y, wbp + 16, window.innerHeight - wbp - this.size.y);
             } else {
-                this.topLeft.y = MathUtility.clamp(this.topLeft.y, 6, window.innerHeight - 6 - 16 - this.size.y);
+                this.topLeft.y = MathUtility.clamp(this.topLeft.y, wbp, window.innerHeight - wbp - 16 - this.size.y);
             }
         }
         this.containerEl.style.top = `calc(round(down, ${this.topLeft.y}px, 4px) + 2px)`;
@@ -410,21 +427,21 @@ export class ContextMenuPrivate {
 
     public updateScreenPosition() {
         if(this.parentButton !== null) {
-            this.pivot.y = 0;
+            this.pivotSpan.y = 0;
             this.position.x = this.parentMenu!.topLeft.x + this.parentMenu!.size.x;
             this.position.y = this.parentMenu!.topLeft.y + this.parentButton.top - this.parentMenu!.public.scrollTop;
         }
         this.updateScreenPositionXPass();
         this.updateScreenPositionYPass();
-        if(this.parentButton !== null && this.pivotFlipX) {
+        if(this.parentButton !== null && this.pivotFlippedX) {
             this.position.y += 24;
             this.updateScreenPositionYPass();
-            if(this.pivotFlipY) {
-                this.pivot.y = 1;
+            if(this.pivotFlippedY) {
+                this.pivotSpan.y = 1;
                 this.position.y = this.parentMenu!.topLeft.y + this.parentButton.top - this.parentMenu!.public.scrollTop;
                 this.updateScreenPositionYPass();
             }
-        } else if(this.parentButton !== null && this.pivotFlipY) {
+        } else if(this.parentButton !== null && this.pivotFlippedY) {
             this.position.y += 24;
             this.updateScreenPositionYPass();
         }
@@ -445,26 +462,17 @@ export class ContextMenuPrivate {
         }
     }
 
-    public getIsPivotRight() {
-        return (this.pivot.x > 0.5) !== this.pivotFlipX;
-    }
-
-    public getIsPivotBottom() {
-        return (this.pivot.y > 0.5) !== this.pivotFlipY;
-    }
-
     public animateOpen() {
         const dur = CtxmCss.openAnimationTime;
-        let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
-        let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
-        const pivotRight = this.getIsPivotRight();
-        const pivotBottom = this.getIsPivotBottom();
-        if(pivotRight) oX = 100 - oX;
-        if(pivotBottom) oY = 100 - oY;
+        const pivotBottomFinal = this.getIsFinalPivotBottom();
+        let oX = this.getTargetPivotX() * 100;
+        let oY = this.getTargetPivotY() * 100;
+        if(this.pivotFlippedX) oX = 100 - oX;
+        if(this.pivotFlippedY) oY = 100 - oY;
         this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
         this.visualEl.animate([
-            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottom ? "100%" : "0%" },
-            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottom ? "0%" : "0%" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottomFinal ? "100%" : "0%" },
+            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottomFinal ? "0%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "0cqh" },
@@ -482,19 +490,18 @@ export class ContextMenuPrivate {
 
     public animateClose() {
         const dur = CtxmCss.closeAnimationTime;
-        let oX = (this.pivot.x + this.pivotOffset.x / this.size.x) * 100;
-        let oY = (this.pivot.y + this.pivotOffset.y / this.size.y) * 100;
-        const pivotRight = this.getIsPivotRight();
-        const pivotBottom = this.getIsPivotBottom();
-        if(pivotRight) oX = 100 - oX;
-        if(pivotBottom) oY = 100 - oY;
+        const pivotBottomFinal = this.getIsFinalPivotBottom();
+        let oX = this.getTargetPivotX() * 100;
+        let oY = this.getTargetPivotY() * 100;
+        if(this.pivotFlippedX) oX = 100 - oX;
+        if(this.pivotFlippedY) oY = 100 - oY;
         this.visualEl.style.transformOrigin = `${oX}% ${oY}%`;
         this.visualEl.getAnimations().forEach(v => v.cancel());
         this.contentScrollEl.getAnimations().forEach(v => v.cancel());
         this.backgroundContainerEl.getAnimations().forEach(v => v.cancel());
         this.visualEl.animate([
-            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottom ? "0%" : "0%" },
-            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottom ? "100%" : "0%" },
+            { scale: "1", opacity: "1", height: "100cqh", top: pivotBottomFinal ? "0%" : "0%" },
+            { scale: "0.5", opacity: "0", height: "0cqh", top: pivotBottomFinal ? "100%" : "0%" },
         ], { duration: dur, easing: "ease" });
         this.contentScrollEl.animate([
             { height: "100cqh" },
@@ -507,16 +514,24 @@ export class ContextMenuPrivate {
         this.visualEl.style.scale = "0.5";
         this.visualEl.style.opacity = "0";
         this.visualEl.style.height = "0cqh";
-        this.visualEl.style.top = this.pivotFlipY ? "100%" : "0%";
+        this.visualEl.style.top = this.pivotFlippedY ? "100%" : "0%";
         this.contentScrollEl.style.height = "0cqh";
         this.backgroundContainerEl.style.height = "0cqh";
     }
 
     public remove() {
+        this.removeEvent.fire();
         const dur = CtxmCss.closeAnimationTime;
         this.eventOwner.cancelEventConnections();
-        if(ContextMenuPrivate.menu === this)
-            ContextMenuPrivate.menu = null;
+        this.removedTime = performance.now();
+        if(ContextMenuPrivate.currentlyOpenMenu === this) {
+            ContextMenuPrivate.recentlyRemovedMenu = this;
+            ContextMenuPrivate.currentlyOpenMenu = null;
+            setTimeout(() => {
+                if(ContextMenuPrivate.recentlyRemovedMenu === this)
+                    ContextMenuPrivate.recentlyRemovedMenu = null;
+            }, 15);
+        }
         if(this.parentMenu !== null && this.parentMenu.childMenu === this)
             this.parentMenu.childMenu = null;
         if(this.parentButton !== null && this.parentButton.childMenu === this)
@@ -571,5 +586,18 @@ export class ContextMenuPrivate {
                 this.remove();
             }, 300, this.eventOwner);
         }
+    }
+
+    public addTag(...tags: string[]) {
+        for(const tag of tags)
+            this.tags.add(tag);
+    }
+
+    public removeTag(tag: string) {
+        this.tags.delete(tag);
+    }
+
+    public hasTag(tag: string) {
+        return this.tags.has(tag);
     }
 }

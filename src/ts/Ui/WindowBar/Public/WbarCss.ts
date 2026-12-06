@@ -59,6 +59,16 @@ export namespace WbarCss {
             color: var(--bw2);
             scale: 0.7;
             border-radius: 6px;
+            transition: background-color 0.1s ease, color 0.1s ease;
+        }
+
+        .windowbar-smallbutton-open {
+            background-color: var(--bw2);
+            color: var(--bw1);
+        }
+
+        .windowbar-smallbutton-open:hover {
+            background-color: var(--bw2);
         }
     `;
     export let stylesheet = CssUtility.adoptStyle(source);
