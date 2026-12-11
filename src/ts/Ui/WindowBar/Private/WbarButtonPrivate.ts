@@ -11,10 +11,10 @@ export class WbarButtonPrivate {
     public public: WbarButton;
     public parent: WindowBar;
     public iconIndex = 0;
+    public width = WbarCss.buttonWidth;
     public icons: WbarButtonIcon[] = [];
     public clickEvent = new Signal<[e: MouseEvent]>();
     public containerEl: HTMLDivElement;
-    public width = WbarCss.buttonWidth;
     constructor(obj: WbarButton, parent: WindowBar) {
         this.public = obj;
         this.parent = parent;

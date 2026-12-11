@@ -97,6 +97,7 @@ export namespace WbarCss {
             border-top-left-radius: ${tabRadius}px;
             border-top-right-radius: ${tabRadius}px;
             z-index: 1;
+            --background-color: tabbg;
             transition: background-color 0.3s ease;
         }
 
@@ -170,7 +171,7 @@ export namespace WbarCss {
         }
 
         .windowbar-tabicon[data-icon-name="film"] {
-            color: rgb(246, 28, 137);
+            color: rgb(255, 85, 130);
         }
 
         .windowbar-tabtitle {
@@ -197,8 +198,9 @@ export namespace WbarCss {
             transition-delay: 0.2s;
         }
             
-        .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover) {
-            background-color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+        .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover), .windowbar-tab[data-contextmenu="true"] {
+            --tabbg: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+            background-color: var(--tabbg);
             
             .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
                 color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
@@ -211,7 +213,8 @@ export namespace WbarCss {
         }
 
         .windowbar-tab[data-tabselected="true"] {
-            background-color: var(--bw1b);
+            --tabbg: var(--bw1b);
+            background-color: var(--tabbg);
             z-index: 2;
             .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
                 color: var(--bw1b);
@@ -232,6 +235,37 @@ export namespace WbarCss {
                 transition: background-color 0.1s ease;
             }
             transition: background-color 0.1s ease;
+        }
+
+        .windowbar-tabclose {
+            position: absolute;
+            width: ${tabIconSize}px;
+            height: ${tabIconSize}px;
+            top: 50%;
+            translate: 0% -50%;
+            color: transparent;
+            transition: color 0.1s ease, background-color 0.1s ease;
+            border-radius: 50%;
+            --icon-scale: 0.9;
+
+            svg {
+                width: 100%;
+                height: 100%;
+                scale: var(--icon-scale);
+            }
+        }
+
+        .windowbar-tab:has(.windowbar-tabclip:hover) {
+            .windowbar-tabclose {
+                color: var(--bw3);
+            }
+            .windowbar-tabclose:not(:hover) {
+                background-color: var(--tabbg);
+            }
+        }
+
+        .windowbar-tabclose:hover {
+            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
         }
     `;
     export let stylesheet = CssUtility.adoptStyle(source);

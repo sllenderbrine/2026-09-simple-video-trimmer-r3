@@ -20,6 +20,7 @@ export class WbarTabPrivate {
     public titleEl: HTMLDivElement;
     public dividerEl: HTMLDivElement;
     public iconContainerEl?: HTMLDivElement;
+    public closeButtonEl: HTMLDivElement;
     constructor(obj: WbarTab, parent: WbarTabList) {
         this.public = obj;
         this.parent = parent;
@@ -48,12 +49,20 @@ export class WbarTabPrivate {
         this.titleEl = document.createElement("div");
         this.titleEl.classList.add("windowbar-tabtitle");
         this.clipEl.appendChild(this.titleEl);
+        
+        this.closeButtonEl = document.createElement("div");
+        this.closeButtonEl.classList.add("windowbar-tabclose");
+        this.clipEl.appendChild(this.closeButtonEl);
 
         fetch("./src/icons/radius-invert-fill.svg").then(res => res.text()).then(text => {
             this.radiusInvertLeft.innerHTML = text;
             this.radiusInvertRight.innerHTML = text;
             this.radiusInvertLeft.querySelector("svg")?.setAttribute("preserveAspectRatio", "none");
             this.radiusInvertRight.querySelector("svg")?.setAttribute("preserveAspectRatio", "none");
+        });
+
+        fetch("./src/icons/cross.svg").then(res => res.text()).then(text => {
+            this.closeButtonEl.innerHTML = text;
         });
 
         const parentPrivate = WbarTabListPrivate.get(parent)!;
@@ -67,13 +76,17 @@ export class WbarTabPrivate {
             } else if(e.button === 1) {
 
             } else if(e.button === 2) {
-                ContextMenu.new(k => {
+                const menu = ContextMenu.new(k => {
                     const rect = this.containerEl.getBoundingClientRect();
                     k.setPosition(e.clientX, e.clientY);
                     k.svgbutton("Pin Tab", "pin", 0.8, k2 => k2.setKeybind("Shift + MMB"));
                     k.svgbutton("Close Tab", "cross", 0.8, k2 => k2.setKeybind("MMB"));
                     k.svgbutton("Duplicate Tab", "duplicate", 0.7, k2 => k2.setKeybind("Ctrl + MMB"));
                 });
+                this.containerEl.setAttribute("data-contextmenu", "true");
+                menu.removeEvent.once(() => {
+                    this.containerEl.setAttribute("data-contextmenu", "false");
+                }, null);
             }
         }, null);
 
@@ -109,8 +122,8 @@ export class WbarTabPrivate {
         this.containerEl.setAttribute("data-tabselected", parentPrivate.tabs[parentPrivate.selectedTabIndex] === this.public ? "true" : "false");
         let left = 0;
         let right = 0;
+        const iconMargin = (WbarCss.tabHeight - WbarCss.tabIconSize) / 2;
         if(this.iconContainerEl !== undefined) {
-            const iconMargin = (WbarCss.tabHeight - WbarCss.tabIconSize) / 2;
             left += iconMargin;
             if(this.width < iconMargin * 2 + WbarCss.tabIconSize) {
                 this.iconContainerEl.style.left = (iconMargin + (this.width - (iconMargin * 2 + WbarCss.tabIconSize)) / 2) + "px";
@@ -120,6 +133,12 @@ export class WbarTabPrivate {
             left += WbarCss.tabIconSize;
             left += iconMargin;
             right += 6;
+        }
+        if(this.width > 50) {
+            this.closeButtonEl.style.display = "block";
+            this.closeButtonEl.style.right = right + "px";
+        } else {
+            this.closeButtonEl.style.display = "none";
         }
         this.titleEl.style.width = (this.width - left - right) + "px";
         this.titleEl.style.left = left + "px";
