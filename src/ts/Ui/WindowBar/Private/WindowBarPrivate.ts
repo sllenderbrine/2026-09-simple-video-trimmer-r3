@@ -27,6 +27,7 @@ export class WindowBarPrivate {
 
         this.toolMenuEl = document.createElement("div");
         this.toolMenuEl.classList.add("windowbar-toolmenu");
+        this.toolMenuEl.ondragstart = e => e.preventDefault();
         this.containerEl.appendChild(this.toolMenuEl);
         
         this.tabList = new WbarTabList(obj);

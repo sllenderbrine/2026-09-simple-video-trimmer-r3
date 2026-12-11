@@ -27,6 +27,7 @@ export class WbarTabPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("windowbar-tab");
+        this.containerEl.ondragstart = e => e.preventDefault();
         
         this.clipEl = document.createElement("div");
         this.clipEl.classList.add("windowbar-tabclip");
@@ -69,6 +70,7 @@ export class WbarTabPrivate {
                 ContextMenu.new(k => {
                     const rect = this.containerEl.getBoundingClientRect();
                     k.setPosition(e.clientX, e.clientY);
+                    k.svgbutton("Pin Tab", "pin", 0.8, k2 => k2.setKeybind("Shift + MMB"));
                     k.svgbutton("Close Tab", "cross", 0.8, k2 => k2.setKeybind("MMB"));
                     k.svgbutton("Duplicate Tab", "duplicate", 0.7, k2 => k2.setKeybind("Ctrl + MMB"));
                 });

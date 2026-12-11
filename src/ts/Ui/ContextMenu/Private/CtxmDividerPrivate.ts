@@ -17,6 +17,7 @@ export class CtxmDividerPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("contextmenu-divider");
+        this.containerEl.ondragstart = e => e.preventDefault();
         
         const menuPrivate = ContextMenuPrivate.get(menu)!;
         menuPrivate.contentEl.appendChild(this.containerEl);

@@ -31,6 +31,9 @@ export namespace MathUtility {
     export function easeAnimation(x: number, target: number, lerpT: number, stepT: number): number {
         return step(lerp(x, target, Math.min(lerpT, 1)), target, stepT);
     }
+    export function easeInOutQuad(x: number): number {
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    }
     export const EPSILON = 1e-7;
     //// F*
     //// G*

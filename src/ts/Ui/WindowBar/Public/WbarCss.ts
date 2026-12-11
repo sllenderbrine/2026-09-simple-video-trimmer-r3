@@ -189,6 +189,7 @@ export namespace WbarCss {
             translate: -50% -50%;
             background-color: var(--bw1b);
             transition: background-color 0.3s ease;
+            transition-delay: 0.2s;
         }
             
         .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover) {

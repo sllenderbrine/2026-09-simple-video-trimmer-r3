@@ -15,6 +15,7 @@ export class WbarButtonIconPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("windowbar-icon");
+        this.containerEl.ondragstart = e => e.preventDefault();
 
         const parentPriv = WbarButtonPrivate.get(parent)!;
         this.containerEl.style.display = parentPriv.iconIndex === parentPriv.icons.length ? "block" : "none";

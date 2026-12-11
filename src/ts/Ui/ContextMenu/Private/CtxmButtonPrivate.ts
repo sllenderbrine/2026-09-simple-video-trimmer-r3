@@ -44,6 +44,7 @@ export class CtxmButtonPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("contextmenu-button");
+        this.containerEl.ondragstart = e => e.preventDefault();
 
         this.interactEl = document.createElement("button");
         this.interactEl.classList.add("contextmenu-buttoninteract");
@@ -305,8 +306,47 @@ export class CtxmButtonPrivate {
                 this.keybindEl.classList.add("contextmenu-keybind");
                 this.containerEl.appendChild(this.keybindEl);
             }
-            this.keybindEl.textContent = text;
+            let contentEl = document.createElement("div");
+            this.keybindEl.innerHTML = "";
+            this.keybindEl.appendChild(contentEl);
+            contentEl.classList.add("contextmenu-keybindcontent");
+
+            const partsIn = text.split(" ");
+            const partsOut = [""];
+            for(let i=0; i<partsIn.length; i++) {
+                const partIn = partsIn[i]!;
+                switch(partIn) {
+                    case "MMB": partsOut.push("MMB", ""); break;
+                    default: partsOut[partsOut.length - 1]! += partIn + (i === partsIn.length - 1 ? "" : " "); break;
+                }
+            }
+            (async () => {
+                for(const partOut of partsOut) {
+                    switch(partOut) {
+                        case "MMB": await this.addKeybindIcon(contentEl, "middle-mouse", 0.7); break;
+                        default: this.addKeybindText(contentEl, partOut);
+                    }
+                }
+                ContextMenuPrivate.get(this.menu)?.updateLayout();
+            })();
         }
+    }
+
+    public addKeybindText(parent: HTMLDivElement, text: string) {
+        const textContainer = document.createElement("div");
+        textContainer.classList.add("contextmenu-keybindtext");
+        textContainer.textContent = text;
+        parent.appendChild(textContainer);
+    }
+
+    public async addKeybindIcon(parent: HTMLDivElement, iconName: string, iconScale: number) {
+        await fetch("./src/icons/" + iconName + ".svg").then(res => res.text()).then(text => {
+            const iconContainer = document.createElement("div");
+            iconContainer.classList.add("contextmenu-keybindicon");
+            iconContainer.style.setProperty("--icon-scale", iconScale.toString());
+            iconContainer.innerHTML = text;
+            parent.appendChild(iconContainer);
+        });
     }
 
     public setPrefixIcon(src: string | null) {
