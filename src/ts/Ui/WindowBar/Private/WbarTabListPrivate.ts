@@ -61,5 +61,22 @@ export class WbarTabListPrivate {
             priv.updateLayout();
             left += tabWidth;
         }
+        this.updateTabsHovering();
+    }
+
+    public updateTabsHovering() {
+        for(let i=0; i<this.tabs.length; i++) {
+            const tab = this.tabs[i]!;
+            const tabPriv = WbarTabPrivate.get(tab)!;
+            const nextTab = this.tabs[i + 1];
+            if(nextTab === undefined) {
+                tabPriv.containerEl.setAttribute("data-nexthover", "false");
+                tabPriv.containerEl.setAttribute("data-nextselected", "false");
+            } else {
+                const nextTabPriv = WbarTabPrivate.get(nextTab)!;
+                tabPriv.containerEl.setAttribute("data-nexthover", nextTabPriv.hovering ? "true" : "false");
+                tabPriv.containerEl.setAttribute("data-nextselected", i + 1 === this.selectedTabIndex ? "true" : "false");
+            }
+        }
     }
 }
