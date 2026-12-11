@@ -103,6 +103,7 @@ export class WindowBarPrivate {
     public exitbutton(callback?: (k: WbarButton) => void) {
         const btn = this.button();
         const priv = WbarButtonPrivate.get(btn)!;
+        priv.setWidth(WbarCss.buttonWidth + WbarCss.exitButtonPaddingRight);
         priv.containerEl.classList.add("windowbar-exitbutton");
         btn.icon("cross", 0.75, k => k.setStrokeWidth(1));
         callback?.(btn);

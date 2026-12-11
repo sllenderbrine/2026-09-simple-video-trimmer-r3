@@ -40,6 +40,11 @@ export class WbarButtonPrivate {
         return privateMap.get(obj);
     }
 
+    public setWidth(v: number) {
+        this.width = v;
+        this.containerEl.style.width = v + "px";
+    }
+
     public setRight(v: number) {
         this.containerEl.style.right = v + "px";
     }

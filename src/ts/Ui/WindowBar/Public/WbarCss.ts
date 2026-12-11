@@ -4,6 +4,7 @@ export namespace WbarCss {
     export let menuHeight = 32;
     export let menuSpaceY = 0;
     export let buttonWidth = 42;
+    export let exitButtonPaddingRight = 4;
     export let smallButtonWidth = 34;
     export let tabsPanelMargin = 6;
     export let tabsPanelGapRight = 24;
@@ -41,9 +42,9 @@ export namespace WbarCss {
         .windowbar-button:hover {
             background-color: var(--bw1b);
         }
-
+            
         .windowbar-button:hover.windowbar-exitbutton {
-            background-color: rgb(219, 17, 20);
+            background-color: rgb(219, 17, 44);
             color: white;
         }
 
@@ -60,6 +61,10 @@ export namespace WbarCss {
                 height: 100%;
                 scale: var(--icon-scale);
             }
+        }
+
+        .windowbar-exitbutton > .windowbar-icon {
+            left: -1px;
         }
         
         .windowbar-smallbutton {
