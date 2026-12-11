@@ -14,6 +14,7 @@ export namespace WbarCss {
     export let tabMaxWidth = 150;
     export let toolMenuHeight = 32;
     export let tabIconSize = 20;
+    export let tabDragStartThreshold = 16
 
     export let source = `
         .windowbar {
@@ -88,6 +89,7 @@ export namespace WbarCss {
             position: absolute;
             top: 0px;
             height: ${menuHeight}px;
+            overflow: hidden;
         }
 
         .windowbar-tab {
@@ -98,7 +100,12 @@ export namespace WbarCss {
             border-top-right-radius: ${tabRadius}px;
             z-index: 1;
             --background-color: tabbg;
+            --tab-bg-anim-s: 0.3;
             transition: background-color 0.3s ease;
+        }
+
+        .windowbar-tab[data-tabselected="true"][data-tabpinned="true"] {
+            filter: drop-shadow(0px 0px 2px var(--bw3));
         }
 
         .windowbar-tabclip {
@@ -143,6 +150,7 @@ export namespace WbarCss {
             height: ${toolMenuHeight}px;
             background-color: var(--bw1b);
             box-sizing: border-box;
+            z-index: 3;
         }
 
         .windowbar-tabicon {
@@ -209,6 +217,7 @@ export namespace WbarCss {
                 background-color: transparent;
                 transition: background-color 0.1s ease;
             }
+            --tab-bg-anim-s: 0.1;
             transition: background-color 0.1s ease;
         }
 
@@ -226,6 +235,7 @@ export namespace WbarCss {
                 background-color: transparent;
                 transition: background-color 0.1s ease;
             }
+            --tab-bg-anim-s: 0.1;
             transition: background-color 0.1s ease;
         }
             
@@ -234,7 +244,6 @@ export namespace WbarCss {
                 background-color: transparent;
                 transition: background-color 0.1s ease;
             }
-            transition: background-color 0.1s ease;
         }
 
         .windowbar-tabclose {
@@ -244,7 +253,7 @@ export namespace WbarCss {
             top: 50%;
             translate: 0% -50%;
             color: transparent;
-            transition: color 0.1s ease, background-color 0.1s ease;
+            transition: color 0.3s ease, background-color 0.3s ease;
             border-radius: 50%;
             --icon-scale: 0.9;
 
@@ -255,17 +264,54 @@ export namespace WbarCss {
             }
         }
 
-        .windowbar-tab:has(.windowbar-tabclip:hover) {
-            .windowbar-tabclose {
-                color: var(--bw3);
-            }
+        .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover) {
             .windowbar-tabclose:not(:hover) {
+                color: var(--bw2);
                 background-color: var(--tabbg);
+                transition: color 0.1s ease, background-color 0.3s ease;
             }
         }
 
         .windowbar-tabclose:hover {
             background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
+            color: var(--bw3);
+            transition: color 0.1s ease, background-color 0.1s ease;
+        }
+
+        .windowbar-tab[data-tabselected="true"]:has(.windowbar-tabclip:hover) {
+            .windowbar-tabclose:not(:hover) {
+                color: var(--bw3);
+                transition: color 0.1s ease, background-color 0.3s ease;
+            }
+        }
+
+        .windowbar-newbutton {
+            position: absolute;
+            width: ${tabIconSize}px;
+            height: ${tabIconSize}px;
+            top: ${tabsPanelMargin + menuSpaceY + (tabHeight - tabIconSize) / 2}px;
+            color: var(--bw2);
+            transition: color 0.3s ease, background-color 0.3s ease;
+            border-radius: 50%;
+            --icon-scale: 1.1;
+
+            svg {
+                width: 100%;
+                height: 100%;
+                scale: var(--icon-scale);
+            }
+        }
+
+        .windowbar-newbutton:hover {
+            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
+            color: var(--bw3);
+            transition: color 0.1s ease, background-color 0.1s ease;
+        }
+
+        .windowbar-tablist[data-rearranging="true"] .windowbar-newbutton {
+            background-color: transparent;
+            color: transparent;
+            transition: color 0.3s ease, background-color 0.3s ease;
         }
     `;
     export let stylesheet = CssUtility.adoptStyle(source);

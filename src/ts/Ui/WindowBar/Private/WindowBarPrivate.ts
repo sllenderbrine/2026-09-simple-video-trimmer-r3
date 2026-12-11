@@ -12,6 +12,9 @@ export class WindowBarPrivate {
     public public: WindowBar;
     public children: WbarButton[] = [];
     public pauseLayoutUpdates = false;
+    public alwaysOnTop = false;
+    public fullscreen = false;
+    public pinned = true;
     public tabList: WbarTabList;
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -23,6 +26,7 @@ export class WindowBarPrivate {
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("windowbar");
         this.containerEl.setAttribute("data-tauri-drag-region", "");
+        this.containerEl.ondragstart = e => e.preventDefault();
         document.body.appendChild(this.containerEl);
 
         this.toolMenuEl = document.createElement("div");
@@ -60,6 +64,8 @@ export class WindowBarPrivate {
                     k2.svgbutton("Fullscreen", "fullscreen", 0.8, k3 => k3.setKeybind("F11"));
                     k2.svgbutton("Unpin Panel", "unpin", 0.8);
                     k2.svgbutton("Minimize to System Tray", "popup", 0.9);
+                    k2.divider();
+                    k2.checkbox("Always on Top?", false);
                 });
                 menu.removeEvent.once(() => {
                     priv.containerEl.classList.remove("windowbar-smallbutton-open");

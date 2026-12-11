@@ -145,6 +145,7 @@ export namespace CtxmCss {
             position: absolute;
             width: 100%;
             height: ${buttonHeight}px;
+            --prefixbg: color-mix(in srgb, var(--bw1) 50%, var(--bw1b));
         }
 
         .contextmenu-titlecontainer {
@@ -230,7 +231,7 @@ export namespace CtxmCss {
             text-align: center;
             align-content: center;
             color: var(--bw3);
-            background-color: color-mix(in srgb, var(--bw1) 50%, var(--bw1b));
+            background-color: var(--prefixbg);
 
             svg {
                 width: 100%;
@@ -312,6 +313,7 @@ export namespace CtxmCss {
             height: ${buttonHeight}px;
             user-select: none;
             pointer-events: none;
+            background-color: var(--prefixbg);
         }
 
         .contextmenu-radiobuttoncontent {
@@ -337,9 +339,9 @@ export namespace CtxmCss {
             top: 50%;
             border-radius: 50%;
             box-sizing: border-box;
-            background-color: var(--bw1);
-            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--bw1);
-            outline: 2px solid var(--bw1);
+            background-color: var(--prefixbg);
+            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--prefixbg);
+            outline: 2px solid var(--prefixbg);
             transition: border ${toggleButtonAnimationTime / 2}s ease, background-color ${toggleButtonAnimationTime}s ease;
         }
 
@@ -349,7 +351,7 @@ export namespace CtxmCss {
             }
             .contextmenu-radiobuttoncontentinner {
                 background-color: transparent;
-                border: 0px solid var(--bw1);
+                border: 0px solid var(--prefixbg);
             }
         }
 
@@ -359,11 +361,12 @@ export namespace CtxmCss {
             height: ${buttonHeight}px;
             user-select: none;
             pointer-events: none;
+            background-color: var(--prefixbg);
         }
 
         .contextmenu-checkboxcontent {
             position: absolute;
-            border-radius: 4px;
+            border-radius: 2px;
             translate: -50% -50%;
             width: ${toggleButtonSize}px;
             height: ${toggleButtonSize}px;
@@ -382,11 +385,10 @@ export namespace CtxmCss {
             translate: -50% -50%;
             left: 50%;
             top: 50%;
-            border-radius: 1px;
             box-sizing: border-box;
-            background-color: var(--bw1);
-            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--bw1);
-            outline: 2px solid var(--bw1);
+            background-color: var(--prefixbg);
+            border: ${(toggleButtonSize - toggleButtonInnerMarginTotal - 2) / 2}px solid var(--prefixbg);
+            outline: 2px solid var(--prefixbg);
             transition: border ${toggleButtonAnimationTime / 2}s ease, background-color ${toggleButtonAnimationTime}s ease;
         }
 
@@ -396,7 +398,7 @@ export namespace CtxmCss {
             }
             .contextmenu-checkboxcontentinner {
                 background-color: transparent;
-                border: 0px solid var(--bw1);
+                border: 0px solid var(--prefixbg);
             }
         }
 

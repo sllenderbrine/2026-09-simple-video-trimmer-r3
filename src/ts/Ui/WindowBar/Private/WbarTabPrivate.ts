@@ -1,4 +1,4 @@
-import { HtmlListener } from "../../../Utility";
+import { AnimationFrameEvent, EventOwner, HtmlListener, IntervalEvent, MathUtility } from "../../../Utility";
 import { ContextMenu } from "../../ContextMenu";
 import { WbarCss } from "../Public/WbarCss";
 import { WbarTab, WbarTabIconPreset } from "../Public/WbarTab";
@@ -11,8 +11,15 @@ export class WbarTabPrivate {
     public public: WbarTab;
     public parent: WbarTabList;
     public width = 0;
+    public left = 0;
+    public animLeft0: number | null = null;
+    public animLeft1: number | null = null;
+    public animLeft0T: number | null = null;
     public iconScale = 1;
+    public tabSpace = 0;
     public hovering = false;
+    public rearranging = 0;
+    public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public clipEl: HTMLDivElement;
     public radiusInvertLeft: HTMLDivElement;
@@ -73,6 +80,36 @@ export class WbarTabPrivate {
             if(e.button === 0) {
                 parentPrivate.selectedTabIndex = parentPrivate.tabs.indexOf(this.public) ?? 0;
                 parentPrivate.updateLayout();
+                let mx0 = e.clientX;
+                let mx1 = e.clientX;
+                let left0 = this.left;
+                let rr = false;
+                let currentIndex = this.getIndex();
+                let evs = new EventOwner();
+                new HtmlListener(window, "mousemove", e => {
+                    if(Math.abs(e.clientX - mx0) > Math.min(WbarCss.tabDragStartThreshold, this.tabSpace / 2))
+                        if(!rr) { rr = true; this.rearranging++; parentPrivate.rearranging++; parentPrivate.updateRearrangingHtmlData(); }
+                    if(rr)
+                        mx1 = e.clientX;
+                }, evs, this.eventOwner);
+                new AnimationFrameEvent(() => {
+                    let dx = mx1 - mx0;
+                    this.left = left0 + dx;
+                    this.containerEl.style.left = this.left + "px";
+                }, evs, this.eventOwner);
+                new IntervalEvent(() => {
+                    let newIndex = MathUtility.clamp(Math.round(this.left / this.tabSpace), 0, parentPrivate.tabs.length - 1);
+                    if(newIndex === currentIndex)
+                        return;
+                    currentIndex = newIndex;
+                    this.setIndex(newIndex);
+                }, 1000 / 60, evs, this.eventOwner);
+                new HtmlListener(window, "mouseup", e => {
+                    evs.cancelEventConnections();
+                    if(rr) { this.rearranging--; }
+                    parentPrivate.updateLayout();
+                    if(rr) { rr = false; parentPrivate.rearranging--; parentPrivate.updateRearrangingHtmlData(); }
+                }, evs, this.eventOwner);
             } else if(e.button === 1) {
 
             } else if(e.button === 2) {
@@ -108,13 +145,36 @@ export class WbarTabPrivate {
     }
 
     public setWidth(v: number, gapRight: number) {
+        this.tabSpace = v;
         this.width = v - gapRight;
         this.containerEl.style.width = this.width + "px";
         this.containerEl.style.opacity = v < 0 ? "0" : "";
     }
 
     public setLeft(v: number) {
+        const parentPrivate = WbarTabListPrivate.get(this.parent)!;
         this.containerEl.style.left = v + "px";
+        if(parentPrivate.rearranging !== 0 && this.rearranging === 0) {
+            if(
+                this.animLeft0 != null && this.animLeft0T != null && this.animLeft1 != null
+                && this.animLeft1 === v && (performance.now() - this.animLeft0T) < 300
+            ) {
+                let anim = this.containerEl.animate([
+                    { left: this.animLeft0 + "px" },
+                    { left: this.animLeft1 + "px" },
+                ], { duration: 300, easing: "ease" });
+                anim.currentTime = performance.now() - this.animLeft0T;
+            } else {
+                this.containerEl.animate([
+                    { left: this.left + "px" },
+                    { left: v + "px" },
+                ], { duration: 300, easing: "ease" });
+                this.animLeft0 = this.left;
+                this.animLeft1 = v;
+                this.animLeft0T = performance.now();
+            }
+        }
+        this.left = v;
     }
 
     public updateLayout() {
@@ -188,5 +248,25 @@ export class WbarTabPrivate {
                 this.setIconScale(1);
                 break;
         }
+    }
+
+    public getIndex() {
+        const parentPrivate = WbarTabListPrivate.get(this.parent)!;
+        return parentPrivate.tabs.indexOf(this.public);
+    }
+
+    public setIndex(i: number) {
+        const parentPrivate = WbarTabListPrivate.get(this.parent)!;
+        i = MathUtility.clamp(i, 0, parentPrivate.tabs.length - 1);
+        const index0 = parentPrivate.tabs.indexOf(this.public);
+        if(index0 === i)
+            return;
+        if(index0 === -1)
+            return;
+        let selectedTab = parentPrivate.tabs[parentPrivate.selectedTabIndex];
+        parentPrivate.tabs.splice(index0, 1);
+        parentPrivate.tabs.splice(i, 0, this.public);
+        parentPrivate.selectedTabIndex = parentPrivate.tabs.indexOf(selectedTab);
+        parentPrivate.updateLayout();
     }
 }

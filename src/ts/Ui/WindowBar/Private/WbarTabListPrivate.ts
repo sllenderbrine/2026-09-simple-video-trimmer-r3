@@ -10,9 +10,11 @@ export class WbarTabListPrivate {
     public public: WbarTabList;
     public parent: WindowBar;
     public width = 0;
+    public rearranging = 0;
     public tabs: WbarTab[] = [];
     public selectedTabIndex = 0;
     public containerEl: HTMLDivElement;
+    public newButtonEl: HTMLDivElement;
     constructor(obj: WbarTabList, parent: WindowBar) {
         this.public = obj;
         this.parent = parent;
@@ -24,6 +26,14 @@ export class WbarTabListPrivate {
         this.containerEl.classList.add("windowbar-tablist");
         this.containerEl.setAttribute("data-tauri-drag-region", "");
         parentPrivate.containerEl.appendChild(this.containerEl);
+
+        this.newButtonEl = document.createElement("div");
+        this.newButtonEl.classList.add("windowbar-newbutton");
+        this.containerEl.appendChild(this.newButtonEl);
+
+        fetch("./src/icons/plus.svg").then(res => res.text()).then(text => {
+            this.newButtonEl.innerHTML = text;
+        });
 
         let tab0 = new WbarTab(obj);
         tab0.setTitle("Videos");
@@ -50,10 +60,12 @@ export class WbarTabListPrivate {
     }
 
     public updateLayout() {
-        let tabWidth = this.width / this.tabs.length;
+        let left = 0;
+        let right = 0;
+        right += WbarCss.tabIconSize;
+        let tabWidth = (this.width - left - right) / this.tabs.length;
         tabWidth = Math.min(tabWidth, WbarCss.tabMaxWidth);
         let tabGapRight = tabWidth < 50 ? (tabWidth < 25 ? 0 : 3) : 6;
-        let left = 0;
         for(const tab of this.tabs) {
             const priv = WbarTabPrivate.get(tab)!;
             priv.setWidth(tabWidth, tabGapRight);
@@ -61,6 +73,7 @@ export class WbarTabListPrivate {
             priv.updateLayout();
             left += tabWidth;
         }
+        this.newButtonEl.style.left = left + "px";
         this.updateTabsHovering();
     }
 
@@ -78,5 +91,9 @@ export class WbarTabListPrivate {
                 tabPriv.containerEl.setAttribute("data-nextselected", i + 1 === this.selectedTabIndex ? "true" : "false");
             }
         }
+    }
+
+    public updateRearrangingHtmlData() {
+        this.containerEl.setAttribute("data-rearranging", this.rearranging > 0 ? "true" : "false");
     }
 }
