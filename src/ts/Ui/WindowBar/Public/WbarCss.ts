@@ -2,9 +2,17 @@ import { CssUtility } from "../../../Utility";
 
 export namespace WbarCss {
     export let menuHeight = 32;
+    export let menuSpaceY = 0;
     export let buttonWidth = 42;
     export let smallButtonWidth = 34;
-    export let tabsPanelMargin = 8;
+    export let tabsPanelMargin = 6;
+    export let tabsPanelGapRight = 24;
+    export let tabHeight = menuHeight - tabsPanelMargin - menuSpaceY;
+    export let tabRadius = 6;
+    export let tabRadiusInvert = 6;
+    export let tabMaxWidth = 150;
+    export let toolMenuHeight = 32;
+    export let tabIconSize = 20;
 
     export let source = `
         .windowbar {
@@ -18,7 +26,7 @@ export namespace WbarCss {
 
         .windowbar-button {
             position: absolute;
-            height: ${menuHeight}px;
+            height: ${menuHeight - menuSpaceY}px;
             width: ${buttonWidth}px;
             cursor: pointer;
             background-color: transparent;
@@ -69,6 +77,116 @@ export namespace WbarCss {
 
         .windowbar-smallbutton-open:hover {
             background-color: var(--bw2);
+        }
+
+        .windowbar-tablist {
+            position: absolute;
+            top: 0px;
+            height: ${menuHeight}px;
+        }
+
+        .windowbar-tab {
+            position: absolute;
+            bottom: 0px;
+            height: ${tabHeight}px;
+            border-top-left-radius: ${tabRadius}px;
+            border-top-right-radius: ${tabRadius}px;
+            z-index: 1;
+        }
+
+        .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
+            position: absolute;
+            bottom: 0px;
+            width: ${tabRadiusInvert}px;
+            height: ${tabRadiusInvert}px;
+            color: var(--bw1);
+
+            svg {
+                position: absolute;
+                left: 0px;
+                top: 0px;
+                width: 100%;
+                height: 100%;
+            }
+        }
+            
+        .windowbar-tab:hover {
+            background-color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+            
+            .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
+                color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+            }
+        }
+
+        .windowbar-radiusinvertleft {
+            right: 100%;
+            scale: -1 1;
+        }
+
+        .windowbar-radiusinvertright {
+            left: 100%;
+        }
+
+        .windowbar-toolmenu {
+            position: absolute;
+            left: 0px;
+            top: 100%;
+            width: 100%;
+            height: ${toolMenuHeight}px;
+            background-color: var(--bw1b);
+            box-sizing: border-box;
+        }
+
+        .windowbar-tabicon {
+            position: absolute;
+            width: ${tabIconSize}px;
+            height: ${tabIconSize}px;
+            left: 0px;
+            top: 50%;
+            translate: 0% -50%;
+            --icon-scale: 1;
+            color: var(--bw2);
+
+            svg {
+                width: 100%;
+                height: 100%;
+                scale: var(--icon-scale);
+            }
+        }
+
+        .windowbar-tabicon[data-icon-name="folder-fill"] {
+            color: rgb(246, 166, 28);
+        }
+
+        .windowbar-tabicon[data-icon-name="settings"] {
+            color: rgb(125, 125, 125);
+        }
+
+        .windowbar-tabicon[data-icon-name="film"] {
+            color: rgb(246, 28, 137);
+        }
+
+        .windowbar-tabtitle {
+            position: absolute;
+            left: 0px;
+            top: 50%;
+            translate: 0% -50%;
+            color: var(--bw3);
+            user-select: none;
+            pointer-events: none;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .windowbar-tab[data-tabselected="true"] {
+            background-color: var(--bw1b);
+            z-index: 2;
+            .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
+                color: var(--bw1b);
+            }
+            .windowbar-tabtitle {
+                color: var(--bw4);
+            }
         }
     `;
     export let stylesheet = CssUtility.adoptStyle(source);

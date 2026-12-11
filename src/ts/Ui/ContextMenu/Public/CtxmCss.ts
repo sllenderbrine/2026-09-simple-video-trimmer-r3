@@ -195,7 +195,7 @@ export namespace CtxmCss {
             text-align: center;
             align-content: center;
             color: var(--bw3);
-            background-color: var(--bw1b);
+            background-color: color-mix(in srgb, var(--bw1) 50%, var(--bw1b));
 
             svg {
                 width: 100%;

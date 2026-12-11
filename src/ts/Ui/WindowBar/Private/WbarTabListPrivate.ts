@@ -1,0 +1,65 @@
+import { WbarTab } from "../Public/WbarTab";
+import { WbarTabList } from "../Public/WbarTabList";
+import { WbarCss, WindowBar } from "../Public/WindowBar";
+import { WbarTabPrivate } from "./WbarTabPrivate";
+import { WindowBarPrivate } from "./WindowBarPrivate";
+
+const privateMap = new WeakMap<WbarTabList, WbarTabListPrivate>();
+
+export class WbarTabListPrivate {
+    public public: WbarTabList;
+    public parent: WindowBar;
+    public width = 0;
+    public tabs: WbarTab[] = [];
+    public selectedTabIndex = 0;
+    public containerEl: HTMLDivElement;
+    constructor(obj: WbarTabList, parent: WindowBar) {
+        this.public = obj;
+        this.parent = parent;
+        privateMap.set(obj, this);
+        
+        const parentPrivate = WindowBarPrivate.get(parent)!;
+
+        this.containerEl = document.createElement("div");
+        this.containerEl.classList.add("windowbar-tablist");
+        this.containerEl.setAttribute("data-tauri-drag-region", "");
+        parentPrivate.containerEl.appendChild(this.containerEl);
+
+        let tab0 = new WbarTab(obj);
+        tab0.setTitle("Videos");
+        tab0.setIconPreset("folder");
+        let tab1 = new WbarTab(obj);
+        tab1.setTitle("Settings");
+        tab1.setIconPreset("settings");
+        let tab2 = new WbarTab(obj);
+        tab2.setTitle("clip.mp4");
+        tab2.setIconPreset("clip");
+    }
+    
+    public static get(obj: WbarTabList) {
+        return privateMap.get(obj);
+    }
+
+    public setWidth(v: number) {
+        this.width = v;
+        this.containerEl.style.width = v + "px";
+    }
+
+    public setLeft(v: number) {
+        this.containerEl.style.left = v + "px";
+    }
+
+    public updateLayout() {
+        let tabWidth = this.width / this.tabs.length;
+        tabWidth = Math.min(tabWidth, WbarCss.tabMaxWidth);
+        let tabGapRight = tabWidth < 50 ? (tabWidth < 25 ? 0 : 3) : 6;
+        let left = 0;
+        for(const tab of this.tabs) {
+            const priv = WbarTabPrivate.get(tab)!;
+            priv.setWidth(tabWidth, tabGapRight);
+            priv.setLeft(left);
+            priv.updateLayout();
+            left += tabWidth;
+        }
+    }
+}

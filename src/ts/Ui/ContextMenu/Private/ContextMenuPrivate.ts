@@ -157,6 +157,12 @@ export class ContextMenuPrivate {
             }
         }, this.eventOwner);
 
+        new HtmlListener(this.containerEl, "mousedown", e => {
+            if(e.button === 1) {
+                this.remove();
+            }
+        }, this.eventOwner);
+
         this.updateAncestorsHoveringDescending();
     }
 

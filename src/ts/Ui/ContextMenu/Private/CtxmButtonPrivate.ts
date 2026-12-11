@@ -1,5 +1,5 @@
 import { EventOwner, IntervalEvent, MathUtility, Signal } from "../../../Utility";
-import { ContextMenu, ContextMenuChild, CtxmRadioGroup } from "../Public/ContextMenu";
+import { ContextMenu, ContextMenuChild, CtxmCss, CtxmRadioGroup } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { ContextMenuPrivate } from "./ContextMenuPrivate";
 
@@ -345,15 +345,15 @@ export class CtxmButtonPrivate {
 
     public updateStyleNeighboring(prev: ContextMenuChild | undefined, next: ContextMenuChild | undefined) {
         if(this.prefixIconEl !== undefined) {
-            this.prefixIconEl.style.borderTopLeftRadius = prev?.constructor === CtxmButton ? "" : "4px";
-            this.prefixIconEl.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : "4px";
-            this.prefixIconEl.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : "4px";
-            this.prefixIconEl.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : "4px";
+            this.prefixIconEl.style.borderTopLeftRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+            this.prefixIconEl.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+            this.prefixIconEl.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+            this.prefixIconEl.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
         }
-        this.interactEl.style.borderTopLeftRadius = prev?.constructor === CtxmButton ? "" : "4px";
-        this.interactEl.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : "4px";
-        this.interactEl.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : "4px";
-        this.interactEl.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : "4px";
+        this.interactEl.style.borderTopLeftRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+        this.interactEl.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+        this.interactEl.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+        this.interactEl.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
     }
 
     public addRadioButton(group: CtxmRadioGroup, value?: boolean) {
