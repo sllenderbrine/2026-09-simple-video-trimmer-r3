@@ -1,3 +1,4 @@
+export * from "./Public/AnimationFrameEvent";
 export * from "./Public/EventOwner";
 export * from "./Public/GroupedSignal";
 export * from "./Public/GroupedSignalConnection";

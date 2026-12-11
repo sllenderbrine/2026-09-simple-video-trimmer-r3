@@ -1,5 +1,4 @@
 import { EventOwner, HtmlListener, MathUtility, Signal, TimeoutEvent, Vec2 } from "../../../Utility";
-import { AnimationFrameEvent } from "../../../Utility/Modules/Events/Public/AnimationFrameEvent";
 import { ContextMenu, ContextMenuChild, CtxmCss } from "../Public/ContextMenu";
 import { CtxmButton } from "../Public/CtxmButton";
 import { CtxmDivider } from "../Public/CtxmDivider";
@@ -63,10 +62,10 @@ export class ContextMenuPrivate {
     public scrollbarHidden = false;
     public scrollbarScrub = false;
     public pauseLayoutUpdates = false;
+    public openAnimationData: CtxmOpenAnimationData | null = null;
+    public openAnimations: Animation[] = [];
     public removeEvent = new Signal<[]>();
     public unhoverHideEvent: TimeoutEvent | null = null;
-    public openAnimationData: CtxmOpenAnimationData | null = null;
-    public openAnimationEvent: AnimationFrameEvent | null = null;
     public eventOwner = new EventOwner();
     public scrollbarEvents = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -343,7 +342,7 @@ export class ContextMenuPrivate {
 
         this.updateContentScrollTop();
         this.updateScreenPosition();
-        this.updateAnimationOrigin();
+        this.updateAnimation();
     }
 
     public getTargetPivotX() {
@@ -490,9 +489,11 @@ export class ContextMenuPrivate {
     }
 
     public stopOpenAnimation() {
-        this.openAnimationEvent?.disconnect();
-        this.openAnimationEvent = null;
-        if(this.openAnimationData?.type === "open") {
+        const data = this.openAnimationData;
+        this.openAnimations.forEach(v => {
+            v.cancel();
+        });
+        if(data?.type === "open") {
             this.visualEl.style.transformOrigin = "";
             this.visualEl.style.scale = "";
             this.visualEl.style.opacity = "";
@@ -504,57 +505,53 @@ export class ContextMenuPrivate {
             this.interactScrollEl.style.pointerEvents = "";
         }
         this.openAnimationData = null;
+        this.openAnimations = [];
     }
 
-    public startOpenAnimation() {
-        if(this.openAnimationData === null)
+    public updateAnimation() {
+        const data = this.openAnimationData;
+        if(data === null)
             return;
-        this.openAnimationEvent?.disconnect();
-        this.openAnimationData.startTime = performance.now();
-        this.openAnimationEvent = new AnimationFrameEvent(() => {
-            const data = this.openAnimationData;
-            if(data === null)
-                return this.stopOpenAnimation();
-            const t = Math.min(1, (performance.now() - data.startTime) / 1000 / data.duration);
-            const tEase = MathUtility.easeInOutQuad(t);
-
-            this.visualEl.style.transformOrigin = `${data.originX}% ${data.originY}%`;
-            const scale = MathUtility.lerp(data.scale0, data.scale1, tEase);
-            const opacity = MathUtility.lerp(data.opacity0, data.opacity1, tEase);
-            const height = MathUtility.lerp(data.height0, data.height1, tEase);
-            const top = MathUtility.lerp(data.top0, data.top1, tEase);
-            this.visualEl.style.scale = scale + "";
-            this.visualEl.style.opacity = opacity + "";
-            this.visualEl.style.height = (height * 100) + "cqh";
-            this.visualEl.style.top = (top * 100) + "%";
-            this.contentScrollEl.style.height = (height * 100) + "cqh";
-            this.backgroundContainerEl.style.height = (height * 100) + "cqh";
-            this.interactScrollEl.style.opacity = "0";
-            this.interactScrollEl.style.pointerEvents = "none";
-
-            if(t === 1)
-                return this.stopOpenAnimation();
-        }, this.eventOwner);
-    }
-
-    public updateAnimationOrigin() {
-        if(this.openAnimationData === null)
+        const ms = performance.now() - data.startTime;
+        const durMs = data.duration * 1000;
+        this.openAnimations = [];
+        if(ms > durMs) {
+            this.openAnimationData = null;
             return;
+        }
         const pivotBottomFinal = this.getIsFinalPivotBottom();
         let oX = this.getTargetPivotX() * 100;
         let oY = this.getTargetPivotY() * 100;
         if(this.pivotFlippedX) oX = 100 - oX;
         if(this.pivotFlippedY) oY = 100 - oY;
-        this.openAnimationData.originX = oX;
-        this.openAnimationData.originY = oY;
-        this.openAnimationData.top0 = this.openAnimationData.type === "open" ? (pivotBottomFinal ? 1 : 0) : 0;
-        this.openAnimationData.top1 = this.openAnimationData.type === "close" ? (pivotBottomFinal ? 1 : 0) : 0;
+        data.originX = oX;
+        data.originY = oY;
+        data.top0 = data.type === "open" ? (pivotBottomFinal ? 1 : 0) : 0;
+        data.top1 = data.type === "close" ? (pivotBottomFinal ? 1 : 0) : 0;
+        this.visualEl.style.transformOrigin = `${data.originX}% ${data.originY}%`;
+        this.openAnimations.push(this.visualEl.animate([
+            { scale: data.scale0 + "", opacity: data.opacity0 + "", height: (data.height0 * 100) + "cqh", top: (data.top0 * 100) + "%" },
+            { scale: data.scale1 + "", opacity: data.opacity1 + "", height: (data.height1 * 100) + "cqh", top: (data.top1 * 100) + "%" },
+        ], { duration: durMs, easing: "ease" }));
+        this.openAnimations.push(this.contentScrollEl.animate([
+            { height: (data.height0 * 100) + "cqh" },
+            { height: (data.height1 * 100) + "cqh" },
+        ], { duration: durMs, easing: "ease" }));
+        this.openAnimations.push(this.backgroundContainerEl.animate([
+            { height: (data.height0 * 100) + "cqh" },
+            { height: (data.height1 * 100) + "cqh" },
+        ], { duration: durMs, easing: "ease" }));
+        this.openAnimations.push(this.interactScrollEl.animate([
+            { opacity: "0", pointerEvents: "none" },
+            { opacity: "0", pointerEvents: "none" },
+        ], { duration: durMs, easing: "ease" }));
+        this.openAnimations.forEach(v => v.currentTime = ms);
     }
 
     public createOpenAnimationDataOpen() {
         this.openAnimationData = {
             duration: CtxmCss.openAnimationTime,
-            startTime: 0,
+            startTime: performance.now(),
             type: "open",
             originX: 0,
             originY: 0,
@@ -567,13 +564,12 @@ export class ContextMenuPrivate {
             top0: 0,
             top1: 0,
         };
-        this.updateAnimationOrigin();
     }
 
     public createOpenAnimationDataClose() {
         this.openAnimationData = {
             duration: CtxmCss.openAnimationTime,
-            startTime: 0,
+            startTime: performance.now(),
             type: "close",
             originX: 0,
             originY: 0,
@@ -586,7 +582,15 @@ export class ContextMenuPrivate {
             top0: 0,
             top1: 0,
         };
-        this.updateAnimationOrigin();
+        const data = this.openAnimationData;
+        this.visualEl.style.scale = data.scale1 + "";
+        this.visualEl.style.opacity = data.opacity1 + "";
+        this.visualEl.style.height = (data.height1 * 100) + "cqh";
+        this.visualEl.style.top = (data.top1 * 100) + "%";
+        this.contentScrollEl.style.height = (data.height1 * 100) + "cqh";
+        this.backgroundContainerEl.style.height = (data.height1 * 100) + "cqh";
+        this.interactScrollEl.style.opacity = "0";
+        this.interactScrollEl.style.pointerEvents = "none";
     }
 
     public remove() {
@@ -610,7 +614,7 @@ export class ContextMenuPrivate {
             this.childMenu.remove();
         this.interactScrollEl.remove();
         this.createOpenAnimationDataClose();
-        this.startOpenAnimation();
+        this.updateAnimation();
         setTimeout(() => {
             this.containerEl.remove();
         }, (this.openAnimationData?.duration ?? 0) * 1000);

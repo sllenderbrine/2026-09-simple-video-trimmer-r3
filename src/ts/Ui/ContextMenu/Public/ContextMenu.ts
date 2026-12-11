@@ -167,7 +167,7 @@ export class ContextMenu {
 
     public animateOpen() {
         this._private.createOpenAnimationDataOpen();
-        this._private.startOpenAnimation();
+        this._private.updateAnimation();
     }
 
     public getIsFinalPivotRight() {
