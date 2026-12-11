@@ -32,6 +32,7 @@ export namespace MathUtility {
         return step(lerp(x, target, Math.min(lerpT, 1)), target, stepT);
     }
     export function easeInOutQuad(x: number): number {
+        // https://easings.net/#easeInOutQuad
         return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     }
     export const EPSILON = 1e-7;
