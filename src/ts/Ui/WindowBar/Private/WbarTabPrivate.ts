@@ -12,10 +12,13 @@ export class WbarTabPrivate {
     public parent: WbarTabList;
     public width = 0;
     public iconScale = 1;
+    public hovering = false;
     public containerEl: HTMLDivElement;
+    public clipEl: HTMLDivElement;
     public radiusInvertLeft: HTMLDivElement;
     public radiusInvertRight: HTMLDivElement;
     public titleEl: HTMLDivElement;
+    public dividerEl: HTMLDivElement;
     public iconContainerEl?: HTMLDivElement;
     constructor(obj: WbarTab, parent: WbarTabList) {
         this.public = obj;
@@ -24,6 +27,15 @@ export class WbarTabPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("windowbar-tab");
+        this.containerEl.ondragstart = e => e.preventDefault();
+        
+        this.clipEl = document.createElement("div");
+        this.clipEl.classList.add("windowbar-tabclip");
+        this.containerEl.appendChild(this.clipEl);
+        
+        this.dividerEl = document.createElement("div");
+        this.dividerEl.classList.add("windowbar-tabdivider");
+        this.containerEl.appendChild(this.dividerEl);
         
         this.radiusInvertLeft = document.createElement("div");
         this.radiusInvertLeft.classList.add("windowbar-radiusinvertleft");
@@ -35,7 +47,7 @@ export class WbarTabPrivate {
         
         this.titleEl = document.createElement("div");
         this.titleEl.classList.add("windowbar-tabtitle");
-        this.containerEl.appendChild(this.titleEl);
+        this.clipEl.appendChild(this.titleEl);
 
         fetch("./src/icons/radius-invert-fill.svg").then(res => res.text()).then(text => {
             this.radiusInvertLeft.innerHTML = text;
@@ -58,10 +70,21 @@ export class WbarTabPrivate {
                 ContextMenu.new(k => {
                     const rect = this.containerEl.getBoundingClientRect();
                     k.setPosition(e.clientX, e.clientY);
+                    k.svgbutton("Pin Tab", "pin", 0.8, k2 => k2.setKeybind("Shift + MMB"));
                     k.svgbutton("Close Tab", "cross", 0.8, k2 => k2.setKeybind("MMB"));
                     k.svgbutton("Duplicate Tab", "duplicate", 0.7, k2 => k2.setKeybind("Ctrl + MMB"));
                 });
             }
+        }, null);
+
+        new HtmlListener(this.clipEl, "mouseenter", () => {
+            this.hovering = true;
+            parentPrivate.updateTabsHovering();
+        }, null);
+
+        new HtmlListener(this.clipEl, "mouseleave", () => {
+            this.hovering = false;
+            parentPrivate.updateTabsHovering();
         }, null);
 
         parentPrivate.updateLayout();
@@ -113,7 +136,7 @@ export class WbarTabPrivate {
         this.iconContainerEl.classList.add("windowbar-tabicon");
         this.iconContainerEl.style.setProperty("--icon-scale", this.iconScale.toString());
         this.iconContainerEl.setAttribute("data-icon-name", name);
-        this.containerEl.appendChild(this.iconContainerEl);
+        this.clipEl.appendChild(this.iconContainerEl);
         const iconContainer = this.iconContainerEl;
         fetch("./src/icons/" + name + ".svg").then(res => res.text()).then(text => {
             iconContainer.innerHTML = text;

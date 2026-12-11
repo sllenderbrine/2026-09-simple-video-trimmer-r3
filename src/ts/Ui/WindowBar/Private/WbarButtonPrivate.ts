@@ -22,6 +22,7 @@ export class WbarButtonPrivate {
 
         this.containerEl = document.createElement("div");
         this.containerEl.classList.add("windowbar-button");
+        this.containerEl.ondragstart = e => e.preventDefault();
         
         const parentPrivate = WindowBarPrivate.get(parent)!;
         parentPrivate.children.push(obj);

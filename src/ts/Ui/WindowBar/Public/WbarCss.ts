@@ -92,6 +92,16 @@ export namespace WbarCss {
             border-top-left-radius: ${tabRadius}px;
             border-top-right-radius: ${tabRadius}px;
             z-index: 1;
+            transition: background-color 0.3s ease;
+        }
+
+        .windowbar-tabclip {
+            position: absolute;
+            left: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
         }
 
         .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
@@ -107,14 +117,6 @@ export namespace WbarCss {
                 top: 0px;
                 width: 100%;
                 height: 100%;
-            }
-        }
-            
-        .windowbar-tab:hover {
-            background-color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
-            
-            .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
-                color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
             }
         }
 
@@ -178,6 +180,31 @@ export namespace WbarCss {
             overflow: hidden;
         }
 
+        .windowbar-tabdivider {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 2px;
+            height: 16px;
+            translate: -50% -50%;
+            background-color: var(--bw1b);
+            transition: background-color 0.3s ease;
+            transition-delay: 0.2s;
+        }
+            
+        .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover) {
+            background-color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+            
+            .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
+                color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
+            }
+            .windowbar-tabdivider {
+                background-color: transparent;
+                transition: background-color 0.1s ease;
+            }
+            transition: background-color 0.1s ease;
+        }
+
         .windowbar-tab[data-tabselected="true"] {
             background-color: var(--bw1b);
             z-index: 2;
@@ -187,6 +214,19 @@ export namespace WbarCss {
             .windowbar-tabtitle {
                 color: var(--bw4);
             }
+            .windowbar-tabdivider {
+                background-color: transparent;
+                transition: background-color 0.1s ease;
+            }
+            transition: background-color 0.1s ease;
+        }
+            
+        .windowbar-tab[data-nextselected="true"], .windowbar-tab[data-nexthover="true"] {
+            .windowbar-tabdivider {
+                background-color: transparent;
+                transition: background-color 0.1s ease;
+            }
+            transition: background-color 0.1s ease;
         }
     `;
     export let stylesheet = CssUtility.adoptStyle(source);

@@ -10,8 +10,8 @@ export namespace CtxmCss {
     export let headerPaddingX = 8;
     export let headerX = 24;
     export let headerHeight = 16;
-    export let openAnimationTime = 100;
-    export let closeAnimationTime = 200;
+    export let openAnimationTime = 0.1;
+    export let closeAnimationTime = 0.2;
     export let windowBoundsPadding = 6;
 
     export let source = `
@@ -55,7 +55,6 @@ export namespace CtxmCss {
             user-select: none;
             border-radius: ${menuBorderRadius}px;
             z-index: 20;
-            transition: left 0.05s linear, top 0.05s linear;
         }
 
         .contextmenu-backgroundcontainer {
@@ -177,13 +176,49 @@ export namespace CtxmCss {
             left: 0px;
             top: 0px;
             position: absolute;
-            align-content: center;
-            text-align: left;
-            white-space: nowrap;
+            color: var(--bw2);
+        }
+            
+        .contextmenu-keybindcontent {
+            position: relative;
+            width: fit-content;
+            height: ${buttonHeight}px;
             overflow: hidden;
             user-select: none;
             pointer-events: none;
-            color: var(--bw2);
+            display: flex;
+            flex-direction: row;
+        }
+
+        .contextmenu-keybindtext {
+            position: relative;
+            width: fit-content;
+            height: ${buttonHeight}px;
+            align-content: center;
+            text-align: left;
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            flex: 0 0 auto;
+        }
+
+        .contextmenu-keybindicon {
+            position: relative;
+            width: ${buttonHeight}px;
+            height: ${buttonHeight}px;
+            align-content: center;
+            text-align: left;
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            flex: 0 0 auto;
+            --icon-scale: 1;
+
+            svg {
+                width: 100%;
+                height: 100%;
+                scale: var(--icon-scale);
+            }
         }
 
         .contextmenu-prefixicon {
