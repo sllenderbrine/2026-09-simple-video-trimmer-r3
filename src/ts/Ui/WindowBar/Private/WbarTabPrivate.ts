@@ -22,6 +22,7 @@ export class WbarTabPrivate {
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public clipEl: HTMLDivElement;
+    public contentEl: HTMLDivElement;
     public radiusInvertLeft: HTMLDivElement;
     public radiusInvertRight: HTMLDivElement;
     public titleEl: HTMLDivElement;
@@ -41,6 +42,10 @@ export class WbarTabPrivate {
         this.clipEl.classList.add("windowbar-tabclip");
         this.containerEl.appendChild(this.clipEl);
         
+        this.contentEl = document.createElement("div");
+        this.contentEl.classList.add("windowbar-tabcontent");
+        this.clipEl.appendChild(this.contentEl);
+        
         this.dividerEl = document.createElement("div");
         this.dividerEl.classList.add("windowbar-tabdivider");
         this.containerEl.appendChild(this.dividerEl);
@@ -55,11 +60,11 @@ export class WbarTabPrivate {
         
         this.titleEl = document.createElement("div");
         this.titleEl.classList.add("windowbar-tabtitle");
-        this.clipEl.appendChild(this.titleEl);
+        this.contentEl.appendChild(this.titleEl);
         
         this.closeButtonEl = document.createElement("div");
         this.closeButtonEl.classList.add("windowbar-tabclose");
-        this.clipEl.appendChild(this.closeButtonEl);
+        this.contentEl.appendChild(this.closeButtonEl);
 
         fetch("./src/icons/radius-invert-fill.svg").then(res => res.text()).then(text => {
             this.radiusInvertLeft.innerHTML = text;
@@ -215,7 +220,7 @@ export class WbarTabPrivate {
         this.iconContainerEl.classList.add("windowbar-tabicon");
         this.iconContainerEl.style.setProperty("--icon-scale", this.iconScale.toString());
         this.iconContainerEl.setAttribute("data-icon-name", name);
-        this.clipEl.appendChild(this.iconContainerEl);
+        this.contentEl.appendChild(this.iconContainerEl);
         const iconContainer = this.iconContainerEl;
         fetch("./src/icons/" + name + ".svg").then(res => res.text()).then(text => {
             iconContainer.innerHTML = text;

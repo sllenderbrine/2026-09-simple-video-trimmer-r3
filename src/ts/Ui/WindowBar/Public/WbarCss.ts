@@ -76,12 +76,12 @@ export namespace WbarCss {
             transition: background-color 0.1s ease, color 0.1s ease;
         }
 
-        .windowbar-smallbutton-open {
+        .windowbar-smallbutton[data-contextmenu="true"] {
             background-color: var(--bw2);
             color: var(--bw1);
         }
 
-        .windowbar-smallbutton-open:hover {
+        .windowbar-smallbutton[data-contextmenu="true"]:hover {
             background-color: var(--bw2);
         }
 
@@ -95,13 +95,10 @@ export namespace WbarCss {
         .windowbar-tab {
             position: absolute;
             bottom: 0px;
-            height: ${tabHeight}px;
-            border-top-left-radius: ${tabRadius}px;
-            border-top-right-radius: ${tabRadius}px;
+            height: ${menuHeight}px;
             z-index: 1;
-            --background-color: tabbg;
-            --tab-bg-anim-s: 0.3;
-            transition: background-color 0.3s ease;
+            --tabbg: transparent;
+            --tabbg-anim-s: 0.3s;
         }
 
         .windowbar-tab[data-tabselected="true"][data-tabpinned="true"] {
@@ -115,6 +112,18 @@ export namespace WbarCss {
             width: 100%;
             height: 100%;
             overflow: hidden;
+        }
+
+        .windowbar-tabcontent {
+            position: absolute;
+            left: 0px;
+            bottom: 0px;
+            width: 100%;
+            height: ${tabHeight}px;
+            border-top-left-radius: ${tabRadius}px;
+            border-top-right-radius: ${tabRadius}px;
+            background-color: var(--tabbg);
+            transition: background-color var(--tabbg-anim-s) ease;
         }
 
         .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
@@ -208,8 +217,7 @@ export namespace WbarCss {
             
         .windowbar-tab[data-tabselected="false"]:has(.windowbar-tabclip:hover), .windowbar-tab[data-contextmenu="true"] {
             --tabbg: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
-            background-color: var(--tabbg);
-            
+            --tabbg-anim-s: 0.1s;
             .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
                 color: color-mix(in srgb, var(--bw1b) 40%, var(--bw1));
             }
@@ -217,13 +225,11 @@ export namespace WbarCss {
                 background-color: transparent;
                 transition: background-color 0.1s ease;
             }
-            --tab-bg-anim-s: 0.1;
-            transition: background-color 0.1s ease;
         }
 
         .windowbar-tab[data-tabselected="true"] {
             --tabbg: var(--bw1b);
-            background-color: var(--tabbg);
+            --tabbg-anim-s: 0.1s;
             z-index: 2;
             .windowbar-radiusinvertleft, .windowbar-radiusinvertright {
                 color: var(--bw1b);
@@ -235,8 +241,6 @@ export namespace WbarCss {
                 background-color: transparent;
                 transition: background-color 0.1s ease;
             }
-            --tab-bg-anim-s: 0.1;
-            transition: background-color 0.1s ease;
         }
             
         .windowbar-tab[data-nextselected="true"], .windowbar-tab[data-nexthover="true"] {
@@ -272,17 +276,23 @@ export namespace WbarCss {
             }
         }
 
-        .windowbar-tabclose:hover {
-            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
-            color: var(--bw3);
-            transition: color 0.1s ease, background-color 0.1s ease;
-        }
-
         .windowbar-tab[data-tabselected="true"]:has(.windowbar-tabclip:hover) {
             .windowbar-tabclose:not(:hover) {
                 color: var(--bw3);
                 transition: color 0.1s ease, background-color 0.3s ease;
             }
+        }
+
+        .windowbar-tab[data-tabselected="true"] .windowbar-tabclose:hover {
+            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
+            color: var(--bw3);
+            transition: color 0.1s ease, background-color 0.1s ease;
+        }
+
+        .windowbar-tab[data-tabselected="false"] .windowbar-tabclose:hover {
+            background-color: color-mix(in srgb, var(--bw1b) 70%, var(--bw2));
+            color: var(--bw3);
+            transition: color 0.1s ease, background-color 0.1s ease;
         }
 
         .windowbar-newbutton {
@@ -303,7 +313,7 @@ export namespace WbarCss {
         }
 
         .windowbar-newbutton:hover {
-            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw2));
+            background-color: color-mix(in srgb, var(--bw1b) 50%, var(--bw1b));
             color: var(--bw3);
             transition: color 0.1s ease, background-color 0.1s ease;
         }

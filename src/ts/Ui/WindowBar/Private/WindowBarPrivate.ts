@@ -54,7 +54,7 @@ export class WindowBarPrivate {
                     return;
                 }
                 const priv = WbarButtonPrivate.get(btn)!;
-                priv.containerEl.classList.add("windowbar-smallbutton-open");
+                priv.containerEl.setAttribute("data-contextmenu", "true");
                 const menu = ContextMenu.new(k2 => {
                     const rect = priv.containerEl.getBoundingClientRect();
                     k2.setPivotSpan(1, 0);
@@ -68,7 +68,7 @@ export class WindowBarPrivate {
                     k2.checkbox("Always on Top?", false);
                 });
                 menu.removeEvent.once(() => {
-                    priv.containerEl.classList.remove("windowbar-smallbutton-open");
+                    priv.containerEl.setAttribute("data-contextmenu", "false");
                 }, null);
             }, null);
         });
