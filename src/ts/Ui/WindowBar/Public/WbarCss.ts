@@ -205,7 +205,7 @@ export namespace WbarCss {
 
         .windowbar-tabdivider {
             position: absolute;
-            top: 50%;
+            top: ${menuHeight - tabHeight + tabHeight / 2}px;
             left: 100%;
             width: 2px;
             height: 16px;
