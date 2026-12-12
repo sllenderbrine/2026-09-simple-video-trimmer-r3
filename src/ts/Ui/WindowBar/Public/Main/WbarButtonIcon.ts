@@ -1,6 +1,5 @@
-import { WbarButtonIconPrivate } from "../Private/WbarButtonIconPrivate";
+import { WbarButtonIconPrivate } from "../../Private/Main/WbarButtonIconPrivate";
 import { WbarButton } from "./WbarButton";
-export * from "./WbarCss";
 
 export class WbarButtonIcon {
     private _private: WbarButtonIconPrivate;

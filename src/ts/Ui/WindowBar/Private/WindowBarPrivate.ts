@@ -1,10 +1,12 @@
 import { EventOwner, HtmlListener } from "../../../Utility";
 import { ContextMenu } from "../../ContextMenu";
-import { WbarButton } from "../Public/WbarButton";
-import { WbarTabList } from "../Public/WbarTabList";
-import { WbarCss, WindowBar } from "../Public/WindowBar";
-import { WbarButtonPrivate } from "./WbarButtonPrivate";
-import { WbarTabListPrivate } from "./WbarTabListPrivate";
+import { WbarButton } from "../Public/Main/WbarButton";
+import { WbarMainCss } from "../Public/Main/WbarMainCss";
+import { WbarTabList } from "../Public/TabList/WbarTabList";
+import { WbarTabListCss } from "../Public/TabList/WbarTabListCss";
+import { WindowBar } from "../Public/WindowBar";
+import { WbarButtonPrivate } from "./Main/WbarButtonPrivate";
+import { WbarTabListPrivate } from "./TabList/WbarTabListPrivate";
 
 const privateMap = new WeakMap<WindowBar, WindowBarPrivate>();
 
@@ -64,8 +66,7 @@ export class WindowBarPrivate {
                     k2.svgbutton("Fullscreen", "fullscreen", 0.8, k3 => k3.setKeybind("F11"));
                     k2.svgbutton("Unpin Panel", "unpin", 0.8);
                     k2.svgbutton("Minimize to System Tray", "popup", 0.9);
-                    k2.divider();
-                    k2.checkbox("Always on Top?", false);
+                    k2.checkbox("Always on Top", false);
                 });
                 menu.removeEvent.once(() => {
                     priv.containerEl.setAttribute("data-contextmenu", "false");
@@ -92,7 +93,7 @@ export class WindowBarPrivate {
             priv.setRight(right);
             right += priv.width;
         }
-        right += WbarCss.tabsPanelMargin + WbarCss.tabsPanelGapRight;
+        right += WbarTabListCss.values.tabsPanelMargin + WbarTabListCss.values.tabsPanelGapRight;
         const tabListPriv = WbarTabListPrivate.get(this.tabList)!;
         tabListPriv.setWidth(window.innerWidth - left - right);
         tabListPriv.setLeft(left);
@@ -108,7 +109,7 @@ export class WindowBarPrivate {
     public exitbutton(callback?: (k: WbarButton) => void) {
         const btn = this.button();
         const priv = WbarButtonPrivate.get(btn)!;
-        priv.setWidth(WbarCss.buttonWidth + WbarCss.exitButtonPaddingRight);
+        priv.setWidth(WbarMainCss.values.buttonWidth + WbarMainCss.values.exitButtonPaddingRight);
         priv.containerEl.classList.add("windowbar-exitbutton");
         btn.icon("cross", 0.75, k => k.setStrokeWidth(1));
         callback?.(btn);
@@ -119,7 +120,7 @@ export class WindowBarPrivate {
         const btn = this.button();
         const priv = WbarButtonPrivate.get(btn)!;
         priv.containerEl.classList.add("windowbar-smallbutton");
-        priv.width = WbarCss.smallButtonWidth;
+        priv.width = WbarMainCss.values.smallButtonWidth;
         callback?.(btn);
         return btn;
     }

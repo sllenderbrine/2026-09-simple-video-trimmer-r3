@@ -1,8 +1,9 @@
-import { WbarTab } from "../Public/WbarTab";
-import { WbarTabList } from "../Public/WbarTabList";
-import { WbarCss, WindowBar } from "../Public/WindowBar";
+import { WbarTab } from "../../Public/TabList/WbarTab";
+import { WbarTabList } from "../../Public/TabList/WbarTabList";
+import { WindowBar } from "../../Public/WindowBar";
 import { WbarTabPrivate } from "./WbarTabPrivate";
-import { WindowBarPrivate } from "./WindowBarPrivate";
+import { WindowBarPrivate } from "../WindowBarPrivate";
+import { WbarTabListCss } from "../../Public/TabList/WbarTabListCss";
 
 const privateMap = new WeakMap<WbarTabList, WbarTabListPrivate>();
 
@@ -62,10 +63,10 @@ export class WbarTabListPrivate {
     public updateLayout() {
         let left = 0;
         let right = 0;
-        left += WbarCss.tabsPanelMargin;
-        right += WbarCss.tabIconSize;
+        left += WbarTabListCss.values.tabsPanelMargin;
+        right += WbarTabListCss.values.tabIconSize;
         let tabWidth = (this.width - left - right) / this.tabs.length;
-        tabWidth = Math.min(tabWidth, WbarCss.tabMaxWidth);
+        tabWidth = Math.min(tabWidth, WbarTabListCss.values.tabMaxWidth);
         let tabGapRight = tabWidth < 50 ? (tabWidth < 25 ? 0 : 3) : 6;
         for(const tab of this.tabs) {
             const priv = WbarTabPrivate.get(tab)!;

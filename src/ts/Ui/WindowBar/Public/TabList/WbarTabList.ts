@@ -1,5 +1,5 @@
-import { WbarTabListPrivate } from "../Private/WbarTabListPrivate";
-import { WindowBar } from "./WindowBar";
+import { WbarTabListPrivate } from "../../Private/TabList/WbarTabListPrivate";
+import { WindowBar } from "../WindowBar";
 
 export class WbarTabList {
     private _private: WbarTabListPrivate;

@@ -1,4 +1,4 @@
-import { WbarTabPrivate } from "../Private/WbarTabPrivate";
+import { WbarTabPrivate } from "../../Private/TabList/WbarTabPrivate";
 import { WbarTabList } from "./WbarTabList";
 
 export type WbarTabIconPreset = "folder" | "settings" | "clip";

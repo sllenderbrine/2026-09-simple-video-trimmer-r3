@@ -384,19 +384,32 @@ export class CtxmButtonPrivate {
     }
 
     public updateStyleNeighboring(prev: ContextMenuChild | undefined, next: ContextMenuChild | undefined) {
-        const setStyles = (el: HTMLElement) => {
-            el.style.borderTopLeftRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
-            el.style.borderTopRightRadius = prev?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
-            el.style.borderBottomLeftRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
-            el.style.borderBottomRightRadius = next?.constructor === CtxmButton ? "" : CtxmCss.menuBorderRadius + "px";
+        const isPrefixIconConnector = (child?: ContextMenuChild) => {
+            if(child === undefined)
+                return false;
+            if(child.constructor !== CtxmButton)
+                return false;
+            const priv = CtxmButtonPrivate.get(child)!;
+            if(priv.prefixIconEl === undefined)
+                return false;
+            return true;
+        }
+        const isButtonConnector = (child?: ContextMenuChild) => {
+            if(child === undefined)
+                return false;
+            if(child.constructor !== CtxmButton)
+                return false;
+            return true;
+        }
+        const setStyles = (el: HTMLElement, getIsConnector: (child?: ContextMenuChild) => boolean) => {
+            el.style.borderTopLeftRadius = getIsConnector(prev) ? "" : CtxmCss.values.menuBorderRadius + "px";
+            el.style.borderTopRightRadius = getIsConnector(prev) ? "" : CtxmCss.values.menuBorderRadius + "px";
+            el.style.borderBottomLeftRadius = getIsConnector(next) ? "" : CtxmCss.values.menuBorderRadius + "px";
+            el.style.borderBottomRightRadius = getIsConnector(next) ? "" : CtxmCss.values.menuBorderRadius + "px";
         }
         if(this.prefixIconEl !== undefined)
-            setStyles(this.prefixIconEl);
-        if(this.radioButtonEl !== undefined)
-            setStyles(this.radioButtonEl);
-        if(this.checkboxEl !== undefined)
-            setStyles(this.checkboxEl);
-        setStyles(this.interactEl);
+            setStyles(this.prefixIconEl, isPrefixIconConnector);
+        setStyles(this.interactEl, isButtonConnector);
     }
 
     public addRadioButton(group: CtxmRadioGroup, value?: boolean) {

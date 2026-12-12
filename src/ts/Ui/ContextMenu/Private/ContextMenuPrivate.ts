@@ -232,7 +232,7 @@ export class ContextMenuPrivate {
                     maxChildWidth = childWidth;
                 }
                 priv.setTop(currentTop);
-                currentTop += CtxmCss.buttonHeight;
+                currentTop += CtxmCss.values.buttonHeight;
             } else if(child.constructor === CtxmDivider) {
                 priv.setTop(currentTop + 5);
                 currentTop += 10 + 1;
@@ -365,7 +365,7 @@ export class ContextMenuPrivate {
         if(this.pauseLayoutUpdates)
             return;
         const pivotX = this.getTargetPivotX();
-        const wbp = CtxmCss.windowBoundsPadding;
+        const wbp = CtxmCss.values.windowMargin;
         const centerOverlap = Math.max(this.size.x * 2 - (window.innerWidth - wbp * 2), 0);
         if(pivotX <= 0.5) {
             const largeHalfW = (1 - pivotX) * this.size.x;
@@ -403,7 +403,7 @@ export class ContextMenuPrivate {
         if(this.pauseLayoutUpdates)
             return;
         const pivotY = this.getTargetPivotY();
-        const wbp = CtxmCss.windowBoundsPadding;
+        const wbp = CtxmCss.values.windowMargin;
         const headerWbp = this.headerEl === undefined ? 0 : 16;
         const centerOverlap = Math.max(this.size.y * 2 - (window.innerHeight - wbp * 2 - headerWbp * 2), 0);
         if(pivotY <= 0.5) {
@@ -550,7 +550,7 @@ export class ContextMenuPrivate {
 
     public createOpenAnimationDataOpen() {
         this.openAnimationData = {
-            duration: CtxmCss.openAnimationTime,
+            duration: CtxmCss.values.openAnimationTime,
             startTime: performance.now(),
             type: "open",
             originX: 0,
@@ -568,7 +568,7 @@ export class ContextMenuPrivate {
 
     public createOpenAnimationDataClose() {
         this.openAnimationData = {
-            duration: CtxmCss.openAnimationTime,
+            duration: CtxmCss.values.closeAnimationTime,
             startTime: performance.now(),
             type: "close",
             originX: 0,

@@ -1,9 +1,10 @@
-import { HtmlListener, Signal } from "../../../Utility";
-import { WbarButton } from "../Public/WbarButton";
-import { WbarButtonIcon } from "../Public/WbarButtonIcon";
-import { WbarCss, WindowBar } from "../Public/WindowBar";
+import { HtmlListener, Signal } from "../../../../Utility";
+import { WbarButton } from "../../Public/Main/WbarButton";
+import { WbarButtonIcon } from "../../Public/Main/WbarButtonIcon";
+import { WbarMainCss } from "../../Public/Main/WbarMainCss";
+import { WindowBar } from "../../Public/WindowBar";
 import { WbarButtonIconPrivate } from "./WbarButtonIconPrivate";
-import { WindowBarPrivate } from "./WindowBarPrivate";
+import { WindowBarPrivate } from "../WindowBarPrivate";
 
 const privateMap = new WeakMap<WbarButton, WbarButtonPrivate>();
 
@@ -11,7 +12,7 @@ export class WbarButtonPrivate {
     public public: WbarButton;
     public parent: WindowBar;
     public iconIndex = 0;
-    public width = WbarCss.buttonWidth;
+    public width = WbarMainCss.values.buttonWidth;
     public icons: WbarButtonIcon[] = [];
     public clickEvent = new Signal<[e: MouseEvent]>();
     public containerEl: HTMLDivElement;

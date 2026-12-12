@@ -1,5 +1,5 @@
-import { WbarButton } from "../Public/WbarButton";
-import { WbarButtonIcon } from "../Public/WbarButtonIcon";
+import { WbarButton } from "../../Public/Main/WbarButton";
+import { WbarButtonIcon } from "../../Public/Main/WbarButtonIcon";
 import { WbarButtonPrivate } from "./WbarButtonPrivate";
 
 const privateMap = new WeakMap<WbarButtonIcon, WbarButtonIconPrivate>();

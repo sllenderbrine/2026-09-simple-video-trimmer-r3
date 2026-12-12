@@ -1,8 +1,8 @@
-import { AnimationFrameEvent, EventOwner, HtmlListener, IntervalEvent, MathUtility } from "../../../Utility";
-import { ContextMenu } from "../../ContextMenu";
-import { WbarCss } from "../Public/WbarCss";
-import { WbarTab, WbarTabIconPreset } from "../Public/WbarTab";
-import { WbarTabList } from "../Public/WbarTabList";
+import { AnimationFrameEvent, EventOwner, HtmlListener, IntervalEvent, MathUtility } from "../../../../Utility";
+import { ContextMenu } from "../../../ContextMenu";
+import { WbarTab, WbarTabIconPreset } from "../../Public/TabList/WbarTab";
+import { WbarTabList } from "../../Public/TabList/WbarTabList";
+import { WbarTabListCss } from "../../Public/TabList/WbarTabListCss";
 import { WbarTabListPrivate } from "./WbarTabListPrivate";
 
 const privateMap = new WeakMap<WbarTab, WbarTabPrivate>();
@@ -92,7 +92,7 @@ export class WbarTabPrivate {
                 let currentIndex = this.getIndex();
                 let evs = new EventOwner();
                 new HtmlListener(window, "mousemove", e => {
-                    if(Math.abs(e.clientX - mx0) > Math.min(WbarCss.tabDragStartThreshold, this.tabSpace / 2))
+                    if(Math.abs(e.clientX - mx0) > Math.min(WbarTabListCss.values.tabDragStartThreshold, this.tabSpace / 2))
                         if(!rr) { rr = true; this.rearranging++; parentPrivate.rearranging++; parentPrivate.updateRearrangingHtmlData(); }
                     if(rr)
                         mx1 = e.clientX;
@@ -103,7 +103,7 @@ export class WbarTabPrivate {
                     this.containerEl.style.left = this.left + "px";
                 }, evs, this.eventOwner);
                 new IntervalEvent(() => {
-                    let newIndex = MathUtility.clamp(Math.round((this.left - WbarCss.tabsPanelMargin) / this.tabSpace), 0, parentPrivate.tabs.length - 1);
+                    let newIndex = MathUtility.clamp(Math.round((this.left - WbarTabListCss.values.tabsPanelMargin) / this.tabSpace), 0, parentPrivate.tabs.length - 1);
                     if(newIndex === currentIndex)
                         return;
                     currentIndex = newIndex;
@@ -187,15 +187,15 @@ export class WbarTabPrivate {
         this.containerEl.setAttribute("data-tabselected", parentPrivate.tabs[parentPrivate.selectedTabIndex] === this.public ? "true" : "false");
         let left = 0;
         let right = 0;
-        const iconMargin = (WbarCss.tabHeight - WbarCss.tabIconSize) / 2;
+        const iconMargin = (WbarTabListCss.values.tabHeight - WbarTabListCss.values.tabIconSize) / 2;
         if(this.iconContainerEl !== undefined) {
             left += iconMargin;
-            if(this.width < iconMargin * 2 + WbarCss.tabIconSize) {
-                this.iconContainerEl.style.left = (iconMargin + (this.width - (iconMargin * 2 + WbarCss.tabIconSize)) / 2) + "px";
+            if(this.width < iconMargin * 2 + WbarTabListCss.values.tabIconSize) {
+                this.iconContainerEl.style.left = (iconMargin + (this.width - (iconMargin * 2 + WbarTabListCss.values.tabIconSize)) / 2) + "px";
             } else {
                 this.iconContainerEl.style.left = left + "px";
             }
-            left += WbarCss.tabIconSize;
+            left += WbarTabListCss.values.tabIconSize;
             left += iconMargin;
             right += 6;
         }
