@@ -93,7 +93,6 @@ export class WindowBarPrivate {
             right += priv.width;
         }
         right += WbarCss.tabsPanelMargin + WbarCss.tabsPanelGapRight;
-        left += WbarCss.tabsPanelMargin;
         const tabListPriv = WbarTabListPrivate.get(this.tabList)!;
         tabListPriv.setWidth(window.innerWidth - left - right);
         tabListPriv.setLeft(left);

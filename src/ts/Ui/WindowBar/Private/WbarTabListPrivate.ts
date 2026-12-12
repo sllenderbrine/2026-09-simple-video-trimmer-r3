@@ -62,6 +62,7 @@ export class WbarTabListPrivate {
     public updateLayout() {
         let left = 0;
         let right = 0;
+        left += WbarCss.tabsPanelMargin;
         right += WbarCss.tabIconSize;
         let tabWidth = (this.width - left - right) / this.tabs.length;
         tabWidth = Math.min(tabWidth, WbarCss.tabMaxWidth);
