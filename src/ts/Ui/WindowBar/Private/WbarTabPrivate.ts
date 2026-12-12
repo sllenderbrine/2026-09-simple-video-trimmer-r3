@@ -103,7 +103,7 @@ export class WbarTabPrivate {
                     this.containerEl.style.left = this.left + "px";
                 }, evs, this.eventOwner);
                 new IntervalEvent(() => {
-                    let newIndex = MathUtility.clamp(Math.round(this.left / this.tabSpace), 0, parentPrivate.tabs.length - 1);
+                    let newIndex = MathUtility.clamp(Math.round((this.left - WbarCss.tabsPanelMargin) / this.tabSpace), 0, parentPrivate.tabs.length - 1);
                     if(newIndex === currentIndex)
                         return;
                     currentIndex = newIndex;
