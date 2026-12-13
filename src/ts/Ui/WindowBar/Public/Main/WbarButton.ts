@@ -19,4 +19,8 @@ export class WbarButton {
     public setActiveIcon(index: number) {
         this._private.setActiveIcon(index);
     }
+
+    public setVisible(v: boolean) {
+        this._private.setVisible(v);
+    }
 }

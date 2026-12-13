@@ -12,6 +12,7 @@ export class WbarButtonPrivate {
     public public: WbarButton;
     public parent: WindowBar;
     public iconIndex = 0;
+    public visible = true;
     public width = WbarMainCss.values.buttonWidth;
     public icons: WbarButtonIcon[] = [];
     public clickEvent = new Signal<[e: MouseEvent]>();
@@ -48,6 +49,11 @@ export class WbarButtonPrivate {
 
     public setRight(v: number) {
         this.containerEl.style.right = v + "px";
+    }
+
+    public setVisible(v: boolean) {
+        this.containerEl.style.display = v ? "block" : "none";
+        this.visible = v;
     }
 
     public icon(name: string, scale: number, callback?: (k: WbarButtonIcon) => void) {

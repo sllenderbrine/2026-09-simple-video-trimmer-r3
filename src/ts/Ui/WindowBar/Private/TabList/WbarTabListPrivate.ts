@@ -4,6 +4,7 @@ import { WindowBar } from "../../Public/WindowBar";
 import { WbarTabPrivate } from "./WbarTabPrivate";
 import { WindowBarPrivate } from "../WindowBarPrivate";
 import { WbarTabListCss } from "../../Public/TabList/WbarTabListCss";
+import { EventOwner } from "../../../../Utility";
 
 const privateMap = new WeakMap<WbarTabList, WbarTabListPrivate>();
 
@@ -14,6 +15,7 @@ export class WbarTabListPrivate {
     public rearranging = 0;
     public tabs: WbarTab[] = [];
     public selectedTabIndex = 0;
+    public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public newButtonEl: HTMLDivElement;
     constructor(obj: WbarTabList, parent: WindowBar) {
@@ -35,6 +37,14 @@ export class WbarTabListPrivate {
         fetch("./src/icons/plus.svg").then(res => res.text()).then(text => {
             this.newButtonEl.innerHTML = text;
         });
+
+        parentPrivate.fullscreenChangedEvent.connect(v => {
+            if(v) {
+                this.containerEl.removeAttribute("data-tauri-drag-region");
+            } else {
+                this.containerEl.setAttribute("data-tauri-drag-region", "");
+            }
+        }, this.eventOwner);
 
         let tab0 = new WbarTab(obj);
         tab0.setTitle("Videos");

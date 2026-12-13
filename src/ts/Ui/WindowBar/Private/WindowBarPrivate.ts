@@ -1,3 +1,4 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { EventOwner, HtmlListener, IntervalEvent, Signal, TimeoutEvent } from "../../../Utility";
 import { ContextMenu, CtxmButton } from "../../ContextMenu";
 import { WbarButton } from "../Public/Main/WbarButton";
@@ -16,10 +17,11 @@ export class WindowBarPrivate {
     public pauseLayoutUpdates = false;
     public alwaysOnTop = false;
     public fullscreen = false;
-    public pinned = false;
+    public pinned = true;
     public hidden = false;
     public tabList: WbarTabList;
     public visibilityEvent = new Signal<[v: boolean]>();
+    public fullscreenChangedEvent = new Signal<[v: boolean]>();
     public hideTimeoutEvent: TimeoutEvent | null = null;
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -97,9 +99,23 @@ export class WindowBarPrivate {
             this.hide();
         }, this.eventOwner);
 
-        this.exitbutton();
-        this.button(k => k.icon("maximize", 0.6, k2 => k2.setStrokeWidth(1.2)));
-        this.button(k => k.icon("dash", 0.7, k2 => k2.setStrokeWidth(1)));
+        const exitBtn = this.exitbutton();
+        const maximBtn = this.button(k => k.icon("maximize", 0.6, k2 => k2.setStrokeWidth(1.2)));
+        const minimBtn = this.button(k => k.icon("dash", 0.7, k2 => k2.setStrokeWidth(1)));
+
+        this.fullscreenChangedEvent.connect(v => {
+            if(v) {
+                exitBtn.setVisible(false);
+                maximBtn.setVisible(false);
+                minimBtn.setVisible(false);
+                this.containerEl.removeAttribute("data-tauri-drag-region");
+            } else {
+                exitBtn.setVisible(true);
+                maximBtn.setVisible(true);
+                minimBtn.setVisible(true);
+                this.containerEl.setAttribute("data-tauri-drag-region", "");
+            }
+        }, this.eventOwner);
 
         let btn = this.smallbutton(k => {
             k.icon("dots", 0.9);
@@ -125,10 +141,17 @@ export class WindowBarPrivate {
                     k2.setChildId("pin-panel", pinBtn);
                     k2.setChildId("minimize-system-tray", minimizeSystemTrayBtn);
                     k2.addTag("windowbar", "windowbar-more");
+                    fullscreenBtn.clickEvent.connect(() => {
+                        this.fullscreen = !this.fullscreen;
+                        getCurrentWindow().setFullscreen(this.fullscreen);
+                        this.fullscreenChangedEvent.fire(this.fullscreen);
+                        this.updateCtxmMore();
+                        k2.remove();
+                    }, k2.eventOwner);
                     pinBtn.clickEvent.connect(() => {
                         this.pinned = !this.pinned;
                         this.updateCtxmMore();
-                    }, this.eventOwner, k2.eventOwner);
+                    }, k2.eventOwner);
                 });
                 menu.removeEvent.once(() => {
                     priv.containerEl.setAttribute("data-contextmenu", "false");
@@ -159,10 +182,15 @@ export class WindowBarPrivate {
         const ctxm = this.getCtxmMore();
         if(ctxm === null)
             return;
-        const pin = ctxm.getChildFromId("pin-panel") as (CtxmButton | null);
-        if(pin !== null) {
-            pin.setTitle(this.pinned ? "Unpin Panel" : "Pin Panel");
-            pin.setSvgIcon(this.pinned ? "unpin" : "pin", 0.8);
+        const fullscreenBtn = ctxm.getChildFromId("fullscreen") as (CtxmButton | null);
+        if(fullscreenBtn !== null) {
+            fullscreenBtn.setTitle(this.fullscreen ? "Exit Fullscreen" : "Fullscreen");
+            fullscreenBtn.setSvgIcon(this.fullscreen ? "exit-fullscreen" : "fullscreen", 0.8);
+        }
+        const pinBtn = ctxm.getChildFromId("pin-panel") as (CtxmButton | null);
+        if(pinBtn !== null) {
+            pinBtn.setTitle(this.pinned ? "Unpin Panel" : "Pin Panel");
+            pinBtn.setSvgIcon(this.pinned ? "unpin" : "pin", 0.8);
         }
     }
 
@@ -207,6 +235,8 @@ export class WindowBarPrivate {
         let right = 0;
         for(const child of this.children) {
             const priv = WbarButtonPrivate.get(child)!;
+            if(!priv.visible)
+                continue;
             priv.setRight(right);
             right += priv.width;
         }
