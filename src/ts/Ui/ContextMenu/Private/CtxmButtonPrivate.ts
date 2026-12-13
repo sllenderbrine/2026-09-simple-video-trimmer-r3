@@ -317,6 +317,8 @@ export class CtxmButtonPrivate {
                 const partIn = partsIn[i]!;
                 switch(partIn) {
                     case "MMB": partsOut.push("MMB", ""); break;
+                    case "LMB": partsOut.push("LMB", ""); break;
+                    case "RMB": partsOut.push("RMB", ""); break;
                     default: partsOut[partsOut.length - 1]! += partIn + (i === partsIn.length - 1 ? "" : " "); break;
                 }
             }
@@ -324,6 +326,8 @@ export class CtxmButtonPrivate {
                 for(const partOut of partsOut) {
                     switch(partOut) {
                         case "MMB": await this.addKeybindIcon(contentEl, "middle-mouse", 0.7); break;
+                        case "LMB": await this.addKeybindIcon(contentEl, "left-mouse", 0.7); break;
+                        case "RMB": await this.addKeybindIcon(contentEl, "right-mouse", 0.7); break;
                         default: this.addKeybindText(contentEl, partOut);
                     }
                 }
