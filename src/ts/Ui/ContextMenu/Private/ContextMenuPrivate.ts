@@ -39,6 +39,7 @@ export class ContextMenuPrivate {
     public static recentlyRemovedMenu: ContextMenuPrivate | null = null;
     public public: ContextMenu;
     public children: ContextMenuChild[] = [];
+    public idToChild = new Map<string, ContextMenuChild>();
     public tags = new Set<string>();
     public childMenu: ContextMenuPrivate | null = null;
     public parentMenu: ContextMenuPrivate | null = null;

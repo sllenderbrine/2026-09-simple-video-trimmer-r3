@@ -1,5 +1,5 @@
-import { EventOwner, HtmlListener } from "../../../Utility";
-import { ContextMenu } from "../../ContextMenu";
+import { EventOwner, HtmlListener, IntervalEvent, Signal, TimeoutEvent } from "../../../Utility";
+import { ContextMenu, CtxmButton } from "../../ContextMenu";
 import { WbarButton } from "../Public/Main/WbarButton";
 import { WbarMainCss } from "../Public/Main/WbarMainCss";
 import { WbarTabList } from "../Public/TabList/WbarTabList";
@@ -16,8 +16,11 @@ export class WindowBarPrivate {
     public pauseLayoutUpdates = false;
     public alwaysOnTop = false;
     public fullscreen = false;
-    public pinned = true;
+    public pinned = false;
+    public hidden = false;
     public tabList: WbarTabList;
+    public visibilityEvent = new Signal<[v: boolean]>();
+    public hideTimeoutEvent: TimeoutEvent | null = null;
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
     public toolMenuEl: HTMLDivElement;
@@ -44,6 +47,56 @@ export class WindowBarPrivate {
             this.updateLayout();
         }, this.eventOwner);
 
+        let my = 0;
+        new HtmlListener(window, "mousemove", e => {
+            my = e.clientY;
+        }, this.eventOwner);
+        new IntervalEvent(() => {
+            if(this.pinned) {
+                if(this.hidden || this.hideTimeoutEvent !== null)
+                    this.show();
+                return;
+            }
+            const ctxm = this.getContextMenu();
+            if(this.hidden) {
+                if(ctxm !== null || my < 6) {
+                    this.show();
+                }
+            } else if(this.hideTimeoutEvent !== null) {
+                if(ctxm !== null || my < WbarMainCss.values.menuHeight) {
+                    this.show();
+                }
+            } else {
+                if(ctxm !== null)
+                    return;
+                if(my > WbarMainCss.values.menuHeight) {
+                    this.hideTimeout();
+                }
+            }
+        }, 1000 / 30, this.eventOwner);
+        new HtmlListener(document.documentElement, "mouseleave", e => {
+            if(this.pinned)
+                return;
+            const x = e.clientX / window.innerWidth - 0.5;
+            const y = e.clientY / window.innerHeight - 0.5;
+            if(-y > Math.abs(x)) {
+                this.show();
+            }
+        }, this.eventOwner);
+        new HtmlListener(window, "mousedown", e => {
+            if(this.pinned)
+                return;
+            if(this.hidden)
+                return;
+            if(e.clientY < WbarMainCss.values.menuHeight)
+                return;
+            const ctxm = this.getContextMenu();
+            if(ctxm !== null)
+                if(ctxm.isInRectDescending(e.clientX, e.clientY))
+                    return;
+            this.hide();
+        }, this.eventOwner);
+
         this.exitbutton();
         this.button(k => k.icon("maximize", 0.6, k2 => k2.setStrokeWidth(1.2)));
         this.button(k => k.icon("dash", 0.7, k2 => k2.setStrokeWidth(1)));
@@ -63,14 +116,24 @@ export class WindowBarPrivate {
                     k2.setPivotOffset(0, 0);
                     k2.addTag("windowbar-more");
                     k2.setPosition(rect.left + rect.width, rect.top + rect.height + 4);
-                    k2.svgbutton("Fullscreen", "fullscreen", 0.8, k3 => k3.setKeybind("F11"));
-                    k2.svgbutton("Unpin Panel", "unpin", 0.8);
-                    k2.svgbutton("Minimize to System Tray", "popup", 0.9);
-                    k2.checkbox("Always on Top", false);
+                    const fullscreenBtn = k2.svgbutton("Fullscreen", "fullscreen", 0.8, k3 => k3.setKeybind("F11"));
+                    const alwaysOnTopBtn = k2.checkbox("Always on Top", false);
+                    const pinBtn = k2.svgbutton("Unpin Panel", "unpin", 0.8);
+                    const minimizeSystemTrayBtn = k2.svgbutton("Minimize to System Tray", "popup", 0.9);
+                    k2.setChildId("fullscreen", fullscreenBtn);
+                    k2.setChildId("always-on-top", alwaysOnTopBtn);
+                    k2.setChildId("pin-panel", pinBtn);
+                    k2.setChildId("minimize-system-tray", minimizeSystemTrayBtn);
+                    k2.addTag("windowbar", "windowbar-more");
+                    pinBtn.clickEvent.connect(() => {
+                        this.pinned = !this.pinned;
+                        this.updateCtxmMore();
+                    }, this.eventOwner, k2.eventOwner);
                 });
                 menu.removeEvent.once(() => {
                     priv.containerEl.setAttribute("data-contextmenu", "false");
                 }, null);
+                this.updateCtxmMore();
             }, null);
         });
 
@@ -81,6 +144,60 @@ export class WindowBarPrivate {
     
     public static get(obj: WindowBar) {
         return privateMap.get(obj);
+    }
+
+    public getCtxmMore() {
+        const menu = this.getContextMenu();
+        if(menu === null)
+            return null;
+        if(!menu.hasTag("windowbar-more"))
+            return null;
+        return menu;
+    }
+
+    public updateCtxmMore() {
+        const ctxm = this.getCtxmMore();
+        if(ctxm === null)
+            return;
+        const pin = ctxm.getChildFromId("pin-panel") as (CtxmButton | null);
+        if(pin !== null) {
+            pin.setTitle(this.pinned ? "Unpin Panel" : "Pin Panel");
+            pin.setSvgIcon(this.pinned ? "unpin" : "pin", 0.8);
+        }
+    }
+
+    public getContextMenu() {
+        let menu = ContextMenu.menu;
+        if(menu === null)
+            return null;
+        if(menu.removed)
+            return null;
+        if(menu.hasTag("windowbar"))
+            return menu;
+        return null;
+    }
+
+    public hideTimeout() {
+        if(this.hideTimeoutEvent !== null && this.hideTimeoutEvent.isConnected())
+            return;
+        this.hideTimeoutEvent = new TimeoutEvent(() => {
+            this.hidden = true;
+            this.containerEl.setAttribute("data-hidden", this.hidden.toString());
+        }, WbarMainCss.values.hideTimeout * 1000, this.eventOwner);
+    }
+
+    public hide() {
+        this.hideTimeoutEvent?.disconnect();
+        this.hideTimeoutEvent = null;
+        this.hidden = true;
+        this.containerEl.setAttribute("data-hidden", this.hidden.toString());
+    }
+
+    public show() {
+        this.hideTimeoutEvent?.disconnect();
+        this.hideTimeoutEvent = null;
+        this.hidden = false;
+        this.containerEl.setAttribute("data-hidden", this.hidden.toString());
     }
 
     public updateLayout() {

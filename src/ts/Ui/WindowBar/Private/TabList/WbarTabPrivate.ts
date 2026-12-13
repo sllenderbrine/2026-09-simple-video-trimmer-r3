@@ -3,6 +3,7 @@ import { ContextMenu } from "../../../ContextMenu";
 import { WbarTab, WbarTabIconPreset } from "../../Public/TabList/WbarTab";
 import { WbarTabList } from "../../Public/TabList/WbarTabList";
 import { WbarTabListCss } from "../../Public/TabList/WbarTabListCss";
+import { WindowBarPrivate } from "../WindowBarPrivate";
 import { WbarTabListPrivate } from "./WbarTabListPrivate";
 
 const privateMap = new WeakMap<WbarTab, WbarTabPrivate>();
@@ -18,6 +19,7 @@ export class WbarTabPrivate {
     public iconScale = 1;
     public tabSpace = 0;
     public hovering = false;
+    public hasContextMenu = false;
     public rearranging = 0;
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -124,10 +126,15 @@ export class WbarTabPrivate {
                     k.svgbutton("Pin Tab", "pin", 0.8, k2 => k2.setKeybind("Shift + MMB"));
                     k.svgbutton("Close Tab", "cross", 0.8, k2 => k2.setKeybind("MMB"));
                     k.svgbutton("Duplicate Tab", "duplicate", 0.7, k2 => k2.setKeybind("Ctrl + MMB"));
+                    k.addTag("windowbar")
                 });
                 this.containerEl.setAttribute("data-contextmenu", "true");
+                this.hasContextMenu = true;
+                parentPrivate.updateTabsHovering();
                 menu.removeEvent.once(() => {
                     this.containerEl.setAttribute("data-contextmenu", "false");
+                    this.hasContextMenu = false;
+                    parentPrivate.updateTabsHovering();
                 }, null);
             }
         }, null);
@@ -147,6 +154,10 @@ export class WbarTabPrivate {
         
     public static get(obj: WbarTab) {
         return privateMap.get(obj);
+    }
+
+    public getWbarPrivate() {
+        return WindowBarPrivate.get(WbarTabListPrivate.get(this.parent)!.parent)!;
     }
 
     public setWidth(v: number, gapRight: number) {

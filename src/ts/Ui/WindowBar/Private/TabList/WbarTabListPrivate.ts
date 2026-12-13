@@ -87,10 +87,12 @@ export class WbarTabListPrivate {
             if(nextTab === undefined) {
                 tabPriv.containerEl.setAttribute("data-nexthover", "false");
                 tabPriv.containerEl.setAttribute("data-nextselected", "false");
+                tabPriv.containerEl.setAttribute("data-nextcontextmenu", "false");
             } else {
                 const nextTabPriv = WbarTabPrivate.get(nextTab)!;
                 tabPriv.containerEl.setAttribute("data-nexthover", nextTabPriv.hovering ? "true" : "false");
                 tabPriv.containerEl.setAttribute("data-nextselected", i + 1 === this.selectedTabIndex ? "true" : "false");
+                tabPriv.containerEl.setAttribute("data-nextcontextmenu", nextTabPriv.hasContextMenu ? "true" : "false");
             }
         }
     }

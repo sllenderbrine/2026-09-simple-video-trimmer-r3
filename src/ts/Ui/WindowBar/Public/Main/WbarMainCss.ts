@@ -8,6 +8,7 @@ export namespace WbarMainCss {
         export let exitButtonPaddingRight = 4;
         export let smallButtonWidth = 34;
         export let toolMenuHeight = 32;
+        export let hideTimeout = 0.5;
     }
 
     export let source: string;

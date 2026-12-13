@@ -165,6 +165,10 @@ export class ContextMenu {
         return this._private.interactScrollEl.scrollTop;
     }
 
+    public get eventOwner() {
+        return this._private.eventOwner;
+    }
+
     public animateOpen() {
         this._private.createOpenAnimationDataOpen();
         this._private.updateAnimation();
@@ -191,7 +195,7 @@ export class ContextMenu {
     }
 
     public static get menu() {
-        return ContextMenuPrivate.currentlyOpenMenu ?? ContextMenuPrivate.recentlyRemovedMenu;
+        return (ContextMenuPrivate.currentlyOpenMenu?.public ?? ContextMenuPrivate.recentlyRemovedMenu?.public) ?? null;
     }
 
     public get removed() {
@@ -239,12 +243,12 @@ export class ContextMenu {
 
     public svgbutton(
         title: string,
-        iconSrc: string,
+        iconName: string,
         iconScale: number,
         callback?: (k: CtxmButton) => void
     ) {
         const btn = this.textbutton(title, k => {
-            k.setSvgIcon(iconSrc, iconScale);
+            k.setSvgIcon(iconName, iconScale);
         });
         callback?.(btn);
         return btn;
@@ -310,6 +314,14 @@ export class ContextMenu {
         this._private.pauseLayoutUpdates = v;
     }
 
+    public setChildId(id: string, child: ContextMenuChild) {
+        this._private.idToChild.set(id, child);
+    }
+
+    public getChildFromId(id: string) {
+        return this._private.idToChild.get(id) ?? null;
+    }
+
     public updateLayout() {
         if(this._private.pauseLayoutUpdates) {
             this._private.pauseLayoutUpdates = false;
@@ -318,6 +330,10 @@ export class ContextMenu {
         } else {
             this._private.updateLayout();
         }
+    }
+
+    public isInRectDescending(x: number, y: number) {
+        return this._private.isInRectDescending(x, y);
     }
 
     public remove() {

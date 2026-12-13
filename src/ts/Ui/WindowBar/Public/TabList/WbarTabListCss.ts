@@ -166,7 +166,7 @@ export namespace WbarTabListCss {
                 }
             }
                 
-            .windowbar-tab[data-nextselected="true"], .windowbar-tab[data-nexthover="true"] {
+            .windowbar-tab[data-nextselected="true"], .windowbar-tab[data-nexthover="true"], .windowbar-tab[data-nextcontextmenu="true"] {
                 .windowbar-tabdivider {
                     background-color: transparent;
                     transition: background-color 0.1s ease;

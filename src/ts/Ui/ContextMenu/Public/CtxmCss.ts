@@ -4,7 +4,6 @@ export namespace CtxmCss {
     export namespace values {
         export let buttonHeight = 24;
         export let prefixWidth = buttonHeight + 4;
-        export let menuBorderRadius = 4;
         export let checkboxSize = 12;
         export let checkboxAnimationTime = 0.2;
         export let checkboxInnerSize = checkboxSize - 6;
@@ -14,6 +13,9 @@ export namespace CtxmCss {
         export let openAnimationTime = 0.1;
         export let closeAnimationTime = 0.2;
         export let windowMargin = 6;
+        export let menuBorderRadius = 4;
+        export let prefixIconBorderRadius = 12;
+        export let buttonBorderRadius = 2;
     };
 
     export let source: string;
