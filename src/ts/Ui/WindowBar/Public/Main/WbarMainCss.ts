@@ -15,6 +15,7 @@ export namespace WbarMainCss {
     export let stylesheet: HTMLStyleElement;
     
     export function updateStyle() {
+        stylesheet?.remove();
         source = `
             .windowbar {
                 position: absolute;

@@ -18,6 +18,7 @@ export namespace WbarTabListCss {
     export let stylesheet: HTMLStyleElement;
     
     export function updateStyle() {
+        stylesheet?.remove();
         source = `
             .windowbar-tablist {
                 position: absolute;

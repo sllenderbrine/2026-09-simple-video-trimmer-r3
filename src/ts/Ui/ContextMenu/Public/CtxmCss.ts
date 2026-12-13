@@ -1,4 +1,4 @@
-import { CssUtility } from "../../../Utility";
+import { CssUtility, Vec2 } from "../../../Utility";
 
 export namespace CtxmCss {
     export namespace values {
@@ -22,6 +22,7 @@ export namespace CtxmCss {
     export let stylesheet: HTMLStyleElement;
     
     export function updateStyle() {
+        stylesheet?.remove();
         source = `
             :root[data-theme="dark"] {
                 .contextmenu-header {
@@ -247,6 +248,16 @@ export namespace CtxmCss {
                 }
             }
 
+            .contextmenu-prefixicon[data-connector-prev="false"] {
+                border-top-left-radius: ${values.prefixIconBorderRadius}px;
+                border-top-right-radius: ${values.prefixIconBorderRadius}px;
+            }
+
+            .contextmenu-prefixicon[data-connector-next="false"] {
+                border-bottom-left-radius: ${values.prefixIconBorderRadius}px;
+                border-bottom-right-radius: ${values.prefixIconBorderRadius}px;
+            }
+
             .contextmenu-scrollbar {
                 position: absolute;
                 background-color: var(--bw2);
@@ -288,6 +299,16 @@ export namespace CtxmCss {
                 background-color: transparent;
                 cursor: pointer;
                 transition: background-color 0.05s ease;
+            }
+
+            .contextmenu-buttoninteract[data-connector-prev="false"] {
+                border-top-left-radius: ${values.buttonBorderRadius}px;
+                border-top-right-radius: ${values.buttonBorderRadius}px;
+            }
+
+            .contextmenu-buttoninteract[data-connector-next="false"] {
+                border-bottom-left-radius: ${values.buttonBorderRadius}px;
+                border-bottom-right-radius: ${values.buttonBorderRadius}px;
             }
 
             .contextmenu-header {

@@ -304,6 +304,7 @@ export class ContextMenuPrivate {
                 let hover = false;
                 new HtmlListener(this.scrollbarInteractEl, "mousedown", e => {
                     this.scrollbarScrub = true;
+                    this.updateUnhoverHide();
                     mdY = e.clientY;
                     mdT = this.interactScrollEl.scrollTop;
                     new HtmlListener(window, "mousemove", e => {
@@ -318,6 +319,7 @@ export class ContextMenuPrivate {
                         this.scrollbarScrub = false;
                         evs.cancelEventConnections();
                         this.containerEl.setAttribute("data-scrollbar-hover", hover.toString());
+                        // this.updateUnhoverHide(); this is not updated intentionally.
                     }, this.scrollbarEvents, this.eventOwner, evs);
                 }, this.scrollbarEvents, this.eventOwner);
                 new HtmlListener(this.scrollbarInteractEl, "mouseenter", () => {
@@ -652,7 +654,7 @@ export class ContextMenuPrivate {
     public updateUnhoverHide() {
         if(this.parentMenu === null)
             return;
-        const shouldShow = this.hoveringDescending || this.parentButton!.hovering;
+        const shouldShow = this.hoveringDescending || this.parentButton!.hovering || this.scrollbarScrub;
         if(shouldShow && this.unhoverHideEvent !== null) {
             this.unhoverHideEvent.disconnect();
             this.unhoverHideEvent = null;

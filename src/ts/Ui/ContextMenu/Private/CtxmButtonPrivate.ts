@@ -401,15 +401,13 @@ export class CtxmButtonPrivate {
                 return false;
             return true;
         }
-        const setStyles = (el: HTMLElement, getIsConnector: (child?: ContextMenuChild) => boolean, radius: number) => {
-            el.style.borderTopLeftRadius = getIsConnector(prev) ? "" : radius + "px";
-            el.style.borderTopRightRadius = getIsConnector(prev) ? "" : radius + "px";
-            el.style.borderBottomLeftRadius = getIsConnector(next) ? "" : radius + "px";
-            el.style.borderBottomRightRadius = getIsConnector(next) ? "" : radius + "px";
+        const setStyles = (el: HTMLElement, getIsConnector: (child?: ContextMenuChild) => boolean) => {
+            el.setAttribute("data-connector-prev", getIsConnector(prev).toString());
+            el.setAttribute("data-connector-next", getIsConnector(next).toString());
         }
         if(this.prefixIconEl !== undefined)
-            setStyles(this.prefixIconEl, isPrefixIconConnector, CtxmCss.values.prefixIconBorderRadius);
-        setStyles(this.interactEl, isButtonConnector, CtxmCss.values.buttonBorderRadius);
+            setStyles(this.prefixIconEl, isPrefixIconConnector);
+        setStyles(this.interactEl, isButtonConnector);
     }
 
     public addRadioButton(group: CtxmRadioGroup, value?: boolean) {

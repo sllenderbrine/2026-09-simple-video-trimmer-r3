@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { EventOwner, HtmlListener, IntervalEvent, Signal, TimeoutEvent } from "../../../Utility";
+import { EventOwner, HtmlListener, IntervalEvent, Observer, Signal, TimeoutEvent } from "../../../Utility";
 import { ContextMenu, CtxmButton } from "../../ContextMenu";
 import { WbarButton } from "../Public/Main/WbarButton";
 import { WbarMainCss } from "../Public/Main/WbarMainCss";
@@ -20,8 +20,8 @@ export class WindowBarPrivate {
     public pinned = true;
     public hidden = false;
     public tabList: WbarTabList;
-    public visibilityEvent = new Signal<[v: boolean]>();
-    public fullscreenChangedEvent = new Signal<[v: boolean]>();
+    public visibleEvent = new Observer(true);
+    public fullscreenEvent = new Observer(false);
     public hideTimeoutEvent: TimeoutEvent | null = null;
     public eventOwner = new EventOwner();
     public containerEl: HTMLDivElement;
@@ -42,6 +42,7 @@ export class WindowBarPrivate {
         this.containerEl.appendChild(this.toolMenuEl);
         
         this.tabList = new WbarTabList(obj);
+        getCurrentWindow().isFullscreen().then(v => { this.fullscreen = v; this.fullscreenEvent.value = v; });
 
         this.pauseLayoutUpdates = true;
 
@@ -103,7 +104,7 @@ export class WindowBarPrivate {
         const maximBtn = this.button(k => k.icon("maximize", 0.6, k2 => k2.setStrokeWidth(1.2)));
         const minimBtn = this.button(k => k.icon("dash", 0.7, k2 => k2.setStrokeWidth(1)));
 
-        this.fullscreenChangedEvent.connect(v => {
+        this.fullscreenEvent.handle(v => {
             if(v) {
                 exitBtn.setVisible(false);
                 maximBtn.setVisible(false);
@@ -115,6 +116,7 @@ export class WindowBarPrivate {
                 minimBtn.setVisible(true);
                 this.containerEl.setAttribute("data-tauri-drag-region", "");
             }
+            this.updateLayout();
         }, this.eventOwner);
 
         let btn = this.smallbutton(k => {
@@ -144,7 +146,7 @@ export class WindowBarPrivate {
                     fullscreenBtn.clickEvent.connect(() => {
                         this.fullscreen = !this.fullscreen;
                         getCurrentWindow().setFullscreen(this.fullscreen);
-                        this.fullscreenChangedEvent.fire(this.fullscreen);
+                        this.fullscreenEvent.value = this.fullscreen;
                         this.updateCtxmMore();
                         k2.remove();
                     }, k2.eventOwner);
@@ -153,6 +155,10 @@ export class WindowBarPrivate {
                         this.updateCtxmMore();
                     }, k2.eventOwner);
                 });
+                new HtmlListener(window, "resize", () => {
+                    const rect = priv.containerEl.getBoundingClientRect();
+                    menu.setPosition(rect.left + rect.width, rect.top + rect.height + 4);
+                }, menu.eventOwner);
                 menu.removeEvent.once(() => {
                     priv.containerEl.setAttribute("data-contextmenu", "false");
                 }, null);

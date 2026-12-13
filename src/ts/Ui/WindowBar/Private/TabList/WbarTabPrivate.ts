@@ -126,6 +126,31 @@ export class WbarTabPrivate {
                     k.svgbutton("Pin Tab", "pin", 0.8, k2 => k2.setKeybind("Shift + MMB"));
                     k.svgbutton("Close Tab", "cross", 0.8, k2 => k2.setKeybind("MMB"));
                     k.svgbutton("Duplicate Tab", "duplicate", 0.7, k2 => k2.setKeybind("Ctrl + MMB"));
+                    k.divider();
+                    k.maxHeight = 150;
+                    k.svgbutton("Remove Tabs", "trash", 0.8, k2 => {
+                        k2.setChildCreator(k3 => {
+                            k3.maxHeight = 150;
+                            k3.tdivider("All Tabs");
+                            k3.svgbutton("Close Other Tabs", "all", 0.8);
+                            k3.svgbutton("Close All Tabs", "all", 0.8);
+                            k3.svgbutton("Close Tabs to the Left", "all", 0.8);
+                            k3.svgbutton("Close Tabs to the Right", "all", 0.8);
+                            k3.svgbutton("Close Duplicate Tabs", "all", 0.8);
+                            k3.tdivider("Unpinned Tabs");
+                            k3.svgbutton("Close Other Tabs", "unpin", 0.8);
+                            k3.svgbutton("Close All Tabs", "unpin", 0.8);
+                            k3.svgbutton("Close Tabs to the Left", "unpin", 0.8);
+                            k3.svgbutton("Close Tabs to the Right", "unpin", 0.8);
+                            k3.svgbutton("Close Duplicate Tabs", "unpin", 0.8);
+                            k3.tdivider("Pinned Tabs");
+                            k3.svgbutton("Close Other Tabs", "pin", 0.8);
+                            k3.svgbutton("Close All Tabs", "pin", 0.8);
+                            k3.svgbutton("Close Tabs to the Left", "pin", 0.8);
+                            k3.svgbutton("Close Tabs to the Right", "pin", 0.8);
+                            k3.svgbutton("Close Duplicate Tabs", "pin", 0.8);
+                        });
+                    });
                     k.addTag("windowbar")
                 });
                 this.containerEl.setAttribute("data-contextmenu", "true");

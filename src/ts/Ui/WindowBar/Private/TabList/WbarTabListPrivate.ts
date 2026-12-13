@@ -38,7 +38,7 @@ export class WbarTabListPrivate {
             this.newButtonEl.innerHTML = text;
         });
 
-        parentPrivate.fullscreenChangedEvent.connect(v => {
+        parentPrivate.fullscreenEvent.connect(v => {
             if(v) {
                 this.containerEl.removeAttribute("data-tauri-drag-region");
             } else {
